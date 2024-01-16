@@ -35,8 +35,8 @@ public class MenuScreen implements Screen {
     public MenuScreen(MazeRunnerGame game) {
         var camera = new OrthographicCamera();
         camera.zoom = 1.0f; // Set camera zoom for a closer view
-
-        bgImage = new Texture("C:\\Users\\meziz\\IdeaProjects\\fophn2324infun2324projectworkx-thelast\\assets\\6f9d664486ad30e498dd8b0adba500f3.png");
+        //"C:\\Users\\meziz\\IdeaProjects\\fophn2324infun2324projectworkx-thelast\\assets\\6f9d664486ad30e498dd8b0adba500f3.png"
+        bgImage = new Texture(Gdx.files.internal("6f9d664486ad30e498dd8b0adba500f3.png"));
         Viewport viewport = new ScreenViewport(camera); // Create a viewport with the camera
         stage = new Stage(viewport, game.getSpriteBatch()); // Create a stage for UI elements
         batch = new SpriteBatch();
