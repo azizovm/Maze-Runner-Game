@@ -63,12 +63,16 @@ public class MenuScreen implements Screen {
                 game.setScreen(new MapScreen(game)); // Change to the game screen when button is pressed
             }
         });
+
+
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             continueGameButton.addListener(new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
                     continueGameButton.setDisabled(false);
                     game.goToGame();
+                    System.out.println("W");
                 }
             });
         } else {
@@ -93,6 +97,7 @@ public class MenuScreen implements Screen {
         batch.end();
         stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f)); // Update the stage
         stage.draw(); // Draw the stage
+
 
     }
 

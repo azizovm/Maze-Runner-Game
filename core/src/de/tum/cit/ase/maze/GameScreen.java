@@ -14,6 +14,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
+    private KeyHandler keyHandler;
     private final OrthographicCamera camera;
     private final BitmapFont font;
 
@@ -27,6 +28,7 @@ public class GameScreen implements Screen {
     public GameScreen(MazeRunnerGame game) {
         this.game = game;
 
+        keyHandler = new KeyHandler(game);
         // Create and configure the camera for the game view
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
@@ -41,6 +43,7 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         // Check for escape key press to go back to the menu
+        keyHandler.handlerInput();
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToMenu();
         }
@@ -60,6 +63,8 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().begin(); // Important to call this before drawing anything
 
         // Render the text
+
+
         font.draw(game.getSpriteBatch(), "Press ESC to go to menu", textX, textY);
 
         // Draw the character next to the text :) / We can reuse sinusInput here
