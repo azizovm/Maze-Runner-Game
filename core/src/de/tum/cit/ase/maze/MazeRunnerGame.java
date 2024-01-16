@@ -11,6 +11,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
  * It manages the screens and global resources like SpriteBatch and Skin.
@@ -25,10 +28,14 @@ public class MazeRunnerGame extends Game {
 
     // UI Skin
     private Skin skin;
-
     // Character animation downwards
     private Animation<TextureRegion> characterDownAnimation;
-
+    private Animation<TextureRegion> characterUpAnimation;
+    private Animation<TextureRegion> characterLeftAnimation;
+    private Animation<TextureRegion> characterRightAnimation;
+    private Animation<TextureRegion> characterStandAnimation;
+    private NativeFileChooser fileChooser;
+   // private Map<Point,Integer> mazeData = new HashMap<>();
     /**
      * Constructor for MazeRunnerGame.
      *

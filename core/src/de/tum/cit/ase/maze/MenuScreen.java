@@ -23,7 +23,6 @@ import com.badlogic.gdx.utils.viewport.Viewport;
  * It extends the LibGDX Screen class and sets up the UI components for the menu.
  */
 public class MenuScreen implements Screen {
-
     private final Stage stage;
     private Texture bgImage;
     private Batch batch;
@@ -61,7 +60,7 @@ public class MenuScreen implements Screen {
         goToGameButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.goToGame(); // Change to the game screen when button is pressed
+                game.setScreen(new MapScreen(game)); // Change to the game screen when button is pressed
             }
         });
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
