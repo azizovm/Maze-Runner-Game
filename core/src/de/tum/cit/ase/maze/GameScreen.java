@@ -30,7 +30,7 @@ public class GameScreen implements Screen {
         this.game = game;
 
         keyHandler = new KeyHandler(game);
-        player = new Player(0,0,3);
+        player = new Player(0, 0, 64, 128, 3);
         // Create and configure the camera for the game view
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
@@ -74,8 +74,10 @@ public class GameScreen implements Screen {
                 player.getCharacterDownAnimation().getKeyFrame(sinusInput, false),
                 player.getPlayerX(),
                 player.getPlayerY(),
-                64,
-                128
+                player.getPlayerWidth(),
+                player.getPlayerHeight()
+
+
         );
 
         game.getSpriteBatch().end(); // Important to call this after drawing everything

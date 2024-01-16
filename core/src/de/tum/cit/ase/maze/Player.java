@@ -10,22 +10,28 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
+import java.awt.*;
+
 public class Player {
 
     private int playerX;
     private int playerY;
+    private int playerWidth;
+    private int playerHeight;
     private int playerHealth;
 
+    Rectangle hitbox;
     // Character animation Walk
     private Animation<TextureRegion> characterDownAnimation;
     private Animation<TextureRegion> characterRightAnimation;
     private Animation<TextureRegion> characterUpAnimation;
     private Animation<TextureRegion> characterLeftAnimation;
 
-    public Player(int playerX, int playerY, int playerHealth) {
+    public Player(int playerX, int playerY, int playerWidth, int playerHeight, int playerHealth) {
         this.playerX = playerX;
         this.playerY = playerY;
         this.playerHealth = playerHealth;
+        this.hitbox = new Rectangle(playerX, playerY, playerWidth, playerHeight);
     }
 
     private void loadCharacterAnimation() {
@@ -72,8 +78,20 @@ public class Player {
         return playerY;
     }
 
+    public int getPlayerWidth() {
+        return playerWidth;
+    }
+
+    public int getPlayerHeight() {
+        return playerHeight;
+    }
+
     public int getPlayerHealth() {
         return playerHealth;
+    }
+
+    public Rectangle getHitbox() {
+        return hitbox;
     }
 
     public Animation<TextureRegion> getCharacterDownAnimation() {
