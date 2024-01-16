@@ -15,6 +15,7 @@ public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
     private KeyHandler keyHandler;
+    private Player player;
     private final OrthographicCamera camera;
     private final BitmapFont font;
 
@@ -29,6 +30,7 @@ public class GameScreen implements Screen {
         this.game = game;
 
         keyHandler = new KeyHandler(game);
+        player = new Player(0,0,3);
         // Create and configure the camera for the game view
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
@@ -69,9 +71,9 @@ public class GameScreen implements Screen {
 
         // Draw the character next to the text :) / We can reuse sinusInput here
         game.getSpriteBatch().draw(
-                game.getCharacterDownAnimation().getKeyFrame(sinusInput, true),
-                textX - 96,
-                textY - 64,
+                player.getCharacterDownAnimation().getKeyFrame(sinusInput, false),
+                player.getPlayerX(),
+                player.getPlayerY(),
                 64,
                 128
         );
