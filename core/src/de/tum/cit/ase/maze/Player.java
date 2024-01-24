@@ -23,6 +23,11 @@ public class Player {
     private int playerHealth;
     private int playerSpeed;
 
+    private boolean touchingUpWall;
+    private boolean touchingRightWall;
+    private boolean touchingDownWall;
+    private boolean touchingLeftWall;
+
     private boolean isSprinting;
 
     Rectangle hitbox;
@@ -43,6 +48,11 @@ public class Player {
         this.playerHeight = playerHeight;
         this.playerHealth = playerHealth;
         this.playerSpeed = playerSpeed;
+
+        touchingUpWall = false;
+        touchingRightWall = false;
+        touchingDownWall = false;
+        touchingLeftWall = false;
 
         isSprinting = false;
 
@@ -101,86 +111,118 @@ public class Player {
     public void handlerInput() {
         //Walking
         //Down
-        if (Gdx.input.isKeyPressed(Input.Keys.S) && !Gdx.input.isKeyPressed(Input.Keys.W)) {
-            if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
-                //Animation Down
-                setCharacterWalkingAnimation(getCharacterDownAnimation());
-                setPlayerY(getPlayerY() - getPlayerSpeed());
-            } else {
-                setPlayerY(getPlayerY() - (getPlayerSpeed() -1));
+        if (!touchingDownWall) {
+            if (Gdx.input.isKeyPressed(Input.Keys.S) && !Gdx.input.isKeyPressed(Input.Keys.W)) {
+                if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
+                    //Animation Down
+                    setCharacterWalkingAnimation(getCharacterDownAnimation());
+                    setPlayerY(getPlayerY() - getPlayerSpeed());
+                    setTouchingUpWall(false);
+                } else {
+                    setPlayerY(getPlayerY() - (getPlayerSpeed() - 1));
+                    setTouchingUpWall(false);
+                }
             }
         }
         //Right
-        if (Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
-            //Animation Right
-            setCharacterWalkingAnimation(getCharacterRightAnimation());
-            if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
-                setPlayerX(getPlayerX() + getPlayerSpeed());
-            } else {
-                setPlayerX(getPlayerX() + (getPlayerSpeed()  -1));
-            }
+        if (!touchingRightWall) {
+            if (Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
+                //Animation Right
+                setCharacterWalkingAnimation(getCharacterRightAnimation());
+                if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
+                    setPlayerX(getPlayerX() + getPlayerSpeed());
+                    setTouchingLeftWall(false);
+                } else {
+                    setPlayerX(getPlayerX() + (getPlayerSpeed() - 1));
+                    setTouchingLeftWall(false);
+                }
 
+            }
         }
         //Up
-        if (Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
-            if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
-                //Animation Up
-                setCharacterWalkingAnimation(getCharacterUpAnimation());
-                setPlayerY(getPlayerY() + getPlayerSpeed());
-            } else {
-                setPlayerY(getPlayerY() + (getPlayerSpeed() -1));
+        if (!touchingUpWall) {
+            if (Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
+                if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
+                    //Animation Up
+                    setCharacterWalkingAnimation(getCharacterUpAnimation());
+                    setPlayerY(getPlayerY() + getPlayerSpeed());
+                    setTouchingDownWall(false);
+                } else {
+                    setPlayerY(getPlayerY() + (getPlayerSpeed() - 1));
+                    setTouchingDownWall(false);
+                }
             }
         }
         //Left
-        if (Gdx.input.isKeyPressed(Input.Keys.A) && !Gdx.input.isKeyPressed(Input.Keys.D)) {
-            //Animation Left
-            setCharacterWalkingAnimation(getCharacterLeftAnimation());
-            if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
-                setPlayerX(getPlayerX() - getPlayerSpeed());
-            } else {
-                setPlayerX(getPlayerX() - (getPlayerSpeed() -1));
+        if (!touchingLeftWall) {
+            if (Gdx.input.isKeyPressed(Input.Keys.A) && !Gdx.input.isKeyPressed(Input.Keys.D)) {
+                //Animation Left
+                setCharacterWalkingAnimation(getCharacterLeftAnimation());
+                if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
+                    setPlayerX(getPlayerX() - getPlayerSpeed());
+                    setTouchingRightWall(false);
+                } else {
+                    setPlayerX(getPlayerX() - (getPlayerSpeed() - 1));
+                    setTouchingRightWall(false);
+                }
             }
         }
         //Walking
         //Down
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN) && !Gdx.input.isKeyPressed(Input.Keys.UP)) {
-            if (!Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-                //Animation Down
-                setCharacterWalkingAnimation(getCharacterDownAnimation());
-                setPlayerY(getPlayerY() - getPlayerSpeed());
-            } else {
-                setPlayerY(getPlayerY() - (getPlayerSpeed() -1));
+        if (!touchingDownWall) {
+            if (Gdx.input.isKeyPressed(Input.Keys.DOWN) && !Gdx.input.isKeyPressed(Input.Keys.UP)) {
+                if (!Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+                    //Animation Down
+                    setCharacterWalkingAnimation(getCharacterDownAnimation());
+                    setPlayerY(getPlayerY() - getPlayerSpeed());
+                    setTouchingUpWall(false);
+                } else {
+                    setPlayerY(getPlayerY() - (getPlayerSpeed() - 1));
+                    setTouchingUpWall(false);
+                }
             }
         }
         //Right
-        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            //Animation Right
-            setCharacterWalkingAnimation(getCharacterRightAnimation());
-            if (!Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-                setPlayerX(getPlayerX() + getPlayerSpeed());
-            } else {
-                setPlayerX(getPlayerX() + (getPlayerSpeed() -1));
-            }
+        if (!touchingRightWall) {
+            if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+                //Animation Right
+                setCharacterWalkingAnimation(getCharacterRightAnimation());
+                if (!Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
+                    setPlayerX(getPlayerX() + getPlayerSpeed());
+                    setTouchingLeftWall(false);
+                } else {
+                    setPlayerX(getPlayerX() + (getPlayerSpeed() - 1));
+                    setTouchingLeftWall(false);
+                }
 
+            }
         }
         //Up
-        if (Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-            if (!Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-                //Animation Up
-                setCharacterWalkingAnimation(getCharacterUpAnimation());
-                setPlayerY(getPlayerY() + getPlayerSpeed());
-            } else {
-                setPlayerY(getPlayerY() + (getPlayerSpeed() -1));
+        if (!touchingUpWall) {
+            if (Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
+                if (!Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+                    //Animation Up
+                    setCharacterWalkingAnimation(getCharacterUpAnimation());
+                    setPlayerY(getPlayerY() + getPlayerSpeed());
+                    setTouchingDownWall(false);
+                } else {
+                    setPlayerY(getPlayerY() + (getPlayerSpeed() - 1));
+                    setTouchingDownWall(false);
+                }
             }
         }
         //Left
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT) && !Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-            //Animation Left
-            setCharacterWalkingAnimation(getCharacterLeftAnimation());
-            if (!Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-                setPlayerX(getPlayerX() - getPlayerSpeed());
-            } else {
-                setPlayerX(getPlayerX() - (getPlayerSpeed() -1));
+        if (!touchingLeftWall) {
+            if (Gdx.input.isKeyPressed(Input.Keys.LEFT) && !Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
+                //Animation Left
+                setCharacterWalkingAnimation(getCharacterLeftAnimation());
+                if (!Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
+                    setPlayerX(getPlayerX() - getPlayerSpeed());
+                    setTouchingRightWall(false);
+                } else {
+                    setPlayerX(getPlayerX() - (getPlayerSpeed() - 1));
+                    setTouchingRightWall(false);
+                }
             }
         }
         //Standing
@@ -298,5 +340,37 @@ public class Player {
 
     public int getPlayerSpeed() {
         return playerSpeed;
+    }
+
+    public boolean isTouchingUpWall() {
+        return touchingUpWall;
+    }
+
+    public boolean isTouchingRightWall() {
+        return touchingRightWall;
+    }
+
+    public boolean isTouchingDownWall() {
+        return touchingDownWall;
+    }
+
+    public boolean isTouchingLeftWall() {
+        return touchingLeftWall;
+    }
+
+    public void setTouchingUpWall(boolean touchingUpWall) {
+        this.touchingUpWall = touchingUpWall;
+    }
+
+    public void setTouchingRightWall(boolean touchingRightWall) {
+        this.touchingRightWall = touchingRightWall;
+    }
+
+    public void setTouchingDownWall(boolean touchingDownWall) {
+        this.touchingDownWall = touchingDownWall;
+    }
+
+    public void setTouchingLeftWall(boolean touchingLeftWall) {
+        this.touchingLeftWall = touchingLeftWall;
     }
 }

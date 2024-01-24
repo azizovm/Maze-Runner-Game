@@ -5,12 +5,11 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
-
-import java.awt.*;
 
 /**
  * The GameScreen class is responsible for rendering the gameplay screen.
@@ -62,6 +61,7 @@ public class GameScreen implements Screen {
             game.goToMenu();
         }
 
+
         ScreenUtils.clear(0, 0, 0, 1); // Clear the screen
 
         camera.update(); // Update the camera
@@ -73,31 +73,169 @@ public class GameScreen implements Screen {
 
         // Set up and begin drawing with the sprite batch
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
-
         game.getSpriteBatch().begin(); // Important to call this before drawing anything
-
 
         drawMazeElements();
 
-        // Draw the character next to the text :) / We can reuse sinusInput here
         game.getSpriteBatch().draw(
                 player.getCharacterWalkingAnimation().getKeyFrame(sinusInput, true),
                 player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight()
         );
 
-
         game.getSpriteBatch().end(); // Important to call this after drawing everything
-        // Render the hitbox
+
+        // Render the hitbox Player
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         shapeRenderer.setColor(Color.RED);
         shapeRenderer.rect(
-                player.getPlayerX() + (float) player.getPlayerWidth() /10, player.getPlayerY() + (float) player.getPlayerHeight() /5, player.getPlayerWidth() - (float) player.getPlayerWidth() /5, (float) player.getPlayerHeight() /2
+                player.getPlayerX() + (float) player.getPlayerWidth() / 10, player.getPlayerY() + (float) player.getPlayerHeight() / 5, player.getPlayerWidth() - (float) player.getPlayerWidth() / 5, (float) player.getPlayerHeight() / 3
         );
         shapeRenderer.end();
+
+        // Render the hitbox Wall
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(Color.BLUE);
+        for (int r = 0; r < mazeMap.length; r++) {
+            for (int c = 0; c < mazeMap[0].length; c++) {
+                if (MazeLoader.getMazeMapType()[r][c] == 1) {
+                    float rectX = c * 60;
+                    float rectY = r * 60;
+                    float rectWidth = 60;
+                    float rectHeight = 60;
+                    shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+
+                    if (areRectanglesOverlapping(
+                            player.getPlayerX() + (float) player.getPlayerWidth() / 10,
+                            player.getPlayerY() + (float) player.getPlayerHeight() / 5,
+                            player.getPlayerWidth() - (float) player.getPlayerWidth() / 5,
+                            (float) player.getPlayerHeight() / 3,
+                            rectX, rectY, rectWidth, rectHeight)) {
+
+                        // Determine the relative position of the wall to the player
+                        float playerCenterX = player.getPlayerX() + player.getPlayerWidth() / 2;
+                        float playerCenterY = player.getPlayerY() + player.getPlayerHeight() / 2;
+
+                        float wallCenterX = rectX + rectWidth / 2;
+                        float wallCenterY = rectY + rectHeight / 2;
+
+                        float deltaX = playerCenterX - wallCenterX;
+                        float deltaY = playerCenterY - wallCenterY;
+
+                        // Check the relative position
+                        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                            if (deltaX > 0) {
+                                System.out.println("Player collided with a wall on the left!");
+                            } else {
+                                System.out.println("Player collided with a wall on the right!");
+                            }
+                        } else {
+                            if (deltaY > 0) {
+                                System.out.println("Player collided with a wall below!");
+                            } else {
+                                System.out.println("Player collided with a wall above!");
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+        shapeRenderer.end();
+
+        // Render the hitbox Entry
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(Color.YELLOW);
+        for (int r = 0; r < mazeMap.length; r++) {
+            for (int c = 0; c < mazeMap[0].length; c++) {
+                if (MazeLoader.getMazeMapType()[r][c] == 2) {
+                    float rectX = c * 60;
+                    float rectY = r * 60;
+                    float rectWidth = 60;
+                    float rectHeight = 60;
+                    shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+
+                }
+            }
+        }
+        shapeRenderer.end();
+
+        // Render the hitbox Exit
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(Color.GREEN);
+        for (int r = 0; r < mazeMap.length; r++) {
+            for (int c = 0; c < mazeMap[0].length; c++) {
+                if (MazeLoader.getMazeMapType()[r][c] == 3) {
+                    float rectX = c * 60;
+                    float rectY = r * 60;
+                    float rectWidth = 60;
+                    float rectHeight = 60;
+                    shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+
+                }
+            }
+        }
+        shapeRenderer.end();
+
+        // Render the hitbox Trap
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(Color.PINK);
+        for (int r = 0; r < mazeMap.length; r++) {
+            for (int c = 0; c < mazeMap[0].length; c++) {
+                if (MazeLoader.getMazeMapType()[r][c] == 4) {
+                    float rectX = c * 60;
+                    float rectY = r * 60;
+                    float rectWidth = 60;
+                    float rectHeight = 60;
+                    shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+
+                }
+            }
+        }
+        shapeRenderer.end();
+
+        // Render the hitbox Enemy
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(Color.PURPLE);
+        for (int r = 0; r < mazeMap.length; r++) {
+            for (int c = 0; c < mazeMap[0].length; c++) {
+                if (MazeLoader.getMazeMapType()[r][c] == 5) {
+                    float rectX = c * 60;
+                    float rectY = r * 60;
+                    float rectWidth = 60;
+                    float rectHeight = 60;
+                    shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+
+                }
+            }
+        }
+        shapeRenderer.end();
+        // Render the hitbox Key
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(Color.CYAN);
+        for (int r = 0; r < mazeMap.length; r++) {
+            for (int c = 0; c < mazeMap[0].length; c++) {
+                if (MazeLoader.getMazeMapType()[r][c] == 6) {
+                    float rectX = c * 60;
+                    float rectY = r * 60;
+                    float rectWidth = 60;
+                    float rectHeight = 60;
+                    shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+                }
+            }
+        }
+        shapeRenderer.end();
+
     }
 
     private void drawMazeElements() {
+
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 game.getSpriteBatch().draw(mazeMap[r][c], c * 60, r * 60, 60, 60);
@@ -105,6 +243,13 @@ public class GameScreen implements Screen {
         }
     }
 
+    private boolean areRectanglesOverlapping(float rect1X, float rect1Y, float rect1Width, float rect1Height,
+                                             float rect2X, float rect2Y, float rect2Width, float rect2Height) {
+        return rect1X < rect2X + rect2Width &&
+                rect1X + rect1Width > rect2X &&
+                rect1Y < rect2Y + rect2Height &&
+                rect1Y + rect1Height > rect2Y;
+    }
 
     @Override
     public void resize(int width, int height) {
