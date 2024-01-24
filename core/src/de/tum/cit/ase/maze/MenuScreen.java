@@ -26,6 +26,7 @@ public class MenuScreen implements Screen {
     private final Stage stage;
     private Texture bgImage;
     private Batch batch;
+    private MapScreen mapScreen;
 
     /**
      * Constructor for MenuScreen. Sets up the camera, viewport, stage, and UI elements.
@@ -35,11 +36,13 @@ public class MenuScreen implements Screen {
     public MenuScreen(MazeRunnerGame game) {
         var camera = new OrthographicCamera();
         camera.zoom = 1.0f; // Set camera zoom for a closer view
-        //"C:\\Users\\meziz\\IdeaProjects\\fophn2324infun2324projectworkx-thelast\\assets\\6f9d664486ad30e498dd8b0adba500f3.png"
-        bgImage = new Texture(Gdx.files.internal("6f9d664486ad30e498dd8b0adba500f3.png"));
+
+        bgImage = new Texture("C:\\Users\\meziz\\IdeaProjects\\fophn2324infun2324projectworkx-thelast\\assets\\6f9d664486ad30e498dd8b0adba500f3.png");
         Viewport viewport = new ScreenViewport(camera); // Create a viewport with the camera
         stage = new Stage(viewport, game.getSpriteBatch()); // Create a stage for UI elements
         batch = new SpriteBatch();
+
+        mapScreen = new MapScreen(game);
 
         Table table = new Table(); // Create a table for layout
         table.setFillParent(true); // Make the table fill the stage
@@ -60,24 +63,21 @@ public class MenuScreen implements Screen {
         goToGameButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.setScreen(new MapScreen(game)); // Change to the game screen when button is pressed
+                game.setScreen(mapScreen); // Change to the game screen when button is pressed
             }
         });
-
-
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             continueGameButton.addListener(new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
                     continueGameButton.setDisabled(false);
-                    game.goToGame();
-                    System.out.println("W");
                 }
             });
         } else {
             continueGameButton.setDisabled(true);
         }
+
 
         exitGameButton.addListener(new ChangeListener() {
             @Override

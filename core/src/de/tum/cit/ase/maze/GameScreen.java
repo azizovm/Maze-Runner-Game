@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 /**
@@ -17,24 +18,24 @@ public class GameScreen implements Screen {
     private KeyHandler keyHandler;
     private Player player;
     private final OrthographicCamera camera;
+    private TextureRegion[][] mazeMap;
     private final BitmapFont font;
 
     private float sinusInput = 0f;
-
     /**
      * Constructor for GameScreen. Sets up the camera and font.
      *
      * @param game The main game class, used to access global resources and methods.
      */
-    public GameScreen(MazeRunnerGame game) {
+    public GameScreen(MazeRunnerGame game, TextureRegion[][] mazeMap) {
         this.game = game;
-
+        this.mazeMap = mazeMap;
         keyHandler = new KeyHandler(game);
         player = new Player(0, 0, 64, 128, 3);
         // Create and configure the camera for the game view
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
-        camera.zoom = 0.75f;
+        camera.zoom = 1.0f;
 
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
@@ -66,7 +67,7 @@ public class GameScreen implements Screen {
 
         // Render the text
 
-
+        drawMazeElements();
         font.draw(game.getSpriteBatch(), "Press ESC to go to menu", textX, textY);
 
         // Draw the character next to the text :) / We can reuse sinusInput here
@@ -81,6 +82,13 @@ public class GameScreen implements Screen {
         );
 
         game.getSpriteBatch().end(); // Important to call this after drawing everything
+    }
+    private void drawMazeElements(){
+        for (int r = 0; r < mazeMap.length; r++) {
+            for (int c = 0; c < mazeMap[0].length; c++) {
+                game.getSpriteBatch().draw(mazeMap[r][c],c*60,r*60,60,60);
+            }
+        }
     }
 
     @Override
