@@ -135,8 +135,50 @@ public class Player {
                 setPlayerX(getPlayerX() - 3);
             }
         }
+        //Walking
+        //Down
+        if (Gdx.input.isKeyPressed(Input.Keys.DOWN) && !Gdx.input.isKeyPressed(Input.Keys.UP)) {
+            if (!Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+                //Animation Down
+                setCharacterWalkingAnimation(getCharacterDownAnimation());
+                setPlayerY(getPlayerY() - 5);
+            } else {
+                setPlayerY(getPlayerY() - 3);
+            }
+        }
+        //Right
+        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+            //Animation Right
+            setCharacterWalkingAnimation(getCharacterRightAnimation());
+            if (!Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
+                setPlayerX(getPlayerX() + 5);
+            } else {
+                setPlayerX(getPlayerX() + 3);
+            }
+
+        }
+        //Up
+        if (Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
+            if (!Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+                //Animation Up
+                setCharacterWalkingAnimation(getCharacterUpAnimation());
+                setPlayerY(getPlayerY() + 5);
+            } else {
+                setPlayerY(getPlayerY() + 3);
+            }
+        }
+        //Left
+        if (Gdx.input.isKeyPressed(Input.Keys.LEFT) && !Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
+            //Animation Left
+            setCharacterWalkingAnimation(getCharacterLeftAnimation());
+            if (!Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
+                setPlayerX(getPlayerX() - 5);
+            } else {
+                setPlayerX(getPlayerX() - 3);
+            }
+        }
         //Standing
-        if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.S) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
+        if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.S) && !Gdx.input.isKeyPressed(Input.Keys.A)&& !Gdx.input.isKeyPressed(Input.Keys.UP)&& !Gdx.input.isKeyPressed(Input.Keys.RIGHT)&& !Gdx.input.isKeyPressed(Input.Keys.DOWN)&& !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
             setCharacterWalkingAnimation(getCharacterStandingAnimation());
         }
 
