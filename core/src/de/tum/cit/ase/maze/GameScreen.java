@@ -92,7 +92,7 @@ public class GameScreen implements Screen {
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         shapeRenderer.setColor(Color.RED);
         shapeRenderer.rect(
-                player.getPlayerX() + player.getPlayerWidth() /10, player.getPlayerY() + (float) player.getPlayerHeight() /5, player.getPlayerWidth() - player.getPlayerWidth() /5, player.getPlayerHeight() /2
+                player.getPlayerX() + (float) player.getPlayerWidth() /10, player.getPlayerY() + (float) player.getPlayerHeight() /5, player.getPlayerWidth() - (float) player.getPlayerWidth() /5, (float) player.getPlayerHeight() /2
         );
         shapeRenderer.end();
     }

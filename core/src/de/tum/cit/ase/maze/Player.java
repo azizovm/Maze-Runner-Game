@@ -21,6 +21,9 @@ public class Player {
     private int playerWidth;
     private int playerHeight;
     private int playerHealth;
+    private int playerSpeed;
+
+    private boolean isSprinting;
 
     Rectangle hitbox;
 
@@ -33,14 +36,17 @@ public class Player {
     private Animation<TextureRegion> characterUpAnimation;
     private Animation<TextureRegion> characterLeftAnimation;
 
-    public Player(int playerX, int playerY, int playerWidth, int playerHeight, int playerHealth) {
+    public Player(int playerX, int playerY, int playerWidth, int playerHeight, int playerHealth, int playerSpeed) {
         this.playerX = playerX;
         this.playerY = playerY;
         this.playerWidth = playerWidth;
         this.playerHeight = playerHeight;
         this.playerHealth = playerHealth;
+        this.playerSpeed = playerSpeed;
 
-        this.hitbox = new Rectangle(getPlayerX(),getPlayerY(),getPlayerWidth(),getPlayerHeight());
+        isSprinting = false;
+
+        this.hitbox = new Rectangle(getPlayerX(), getPlayerY(), getPlayerWidth(), getPlayerHeight());
 
     }
 
@@ -99,9 +105,9 @@ public class Player {
             if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
                 //Animation Down
                 setCharacterWalkingAnimation(getCharacterDownAnimation());
-                setPlayerY(getPlayerY() - 5);
+                setPlayerY(getPlayerY() - getPlayerSpeed());
             } else {
-                setPlayerY(getPlayerY() - 3);
+                setPlayerY(getPlayerY() - (getPlayerSpeed() -1));
             }
         }
         //Right
@@ -109,9 +115,9 @@ public class Player {
             //Animation Right
             setCharacterWalkingAnimation(getCharacterRightAnimation());
             if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
-                setPlayerX(getPlayerX() + 5);
+                setPlayerX(getPlayerX() + getPlayerSpeed());
             } else {
-                setPlayerX(getPlayerX() + 3);
+                setPlayerX(getPlayerX() + (getPlayerSpeed()  -1));
             }
 
         }
@@ -120,9 +126,9 @@ public class Player {
             if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
                 //Animation Up
                 setCharacterWalkingAnimation(getCharacterUpAnimation());
-                setPlayerY(getPlayerY() + 5);
+                setPlayerY(getPlayerY() + getPlayerSpeed());
             } else {
-                setPlayerY(getPlayerY() + 3);
+                setPlayerY(getPlayerY() + (getPlayerSpeed() -1));
             }
         }
         //Left
@@ -130,9 +136,9 @@ public class Player {
             //Animation Left
             setCharacterWalkingAnimation(getCharacterLeftAnimation());
             if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
-                setPlayerX(getPlayerX() - 5);
+                setPlayerX(getPlayerX() - getPlayerSpeed());
             } else {
-                setPlayerX(getPlayerX() - 3);
+                setPlayerX(getPlayerX() - (getPlayerSpeed() -1));
             }
         }
         //Walking
@@ -141,9 +147,9 @@ public class Player {
             if (!Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
                 //Animation Down
                 setCharacterWalkingAnimation(getCharacterDownAnimation());
-                setPlayerY(getPlayerY() - 5);
+                setPlayerY(getPlayerY() - getPlayerSpeed());
             } else {
-                setPlayerY(getPlayerY() - 3);
+                setPlayerY(getPlayerY() - (getPlayerSpeed() -1));
             }
         }
         //Right
@@ -151,9 +157,9 @@ public class Player {
             //Animation Right
             setCharacterWalkingAnimation(getCharacterRightAnimation());
             if (!Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-                setPlayerX(getPlayerX() + 5);
+                setPlayerX(getPlayerX() + getPlayerSpeed());
             } else {
-                setPlayerX(getPlayerX() + 3);
+                setPlayerX(getPlayerX() + (getPlayerSpeed() -1));
             }
 
         }
@@ -162,9 +168,9 @@ public class Player {
             if (!Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
                 //Animation Up
                 setCharacterWalkingAnimation(getCharacterUpAnimation());
-                setPlayerY(getPlayerY() + 5);
+                setPlayerY(getPlayerY() + getPlayerSpeed());
             } else {
-                setPlayerY(getPlayerY() + 3);
+                setPlayerY(getPlayerY() + (getPlayerSpeed() -1));
             }
         }
         //Left
@@ -172,14 +178,32 @@ public class Player {
             //Animation Left
             setCharacterWalkingAnimation(getCharacterLeftAnimation());
             if (!Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-                setPlayerX(getPlayerX() - 5);
+                setPlayerX(getPlayerX() - getPlayerSpeed());
             } else {
-                setPlayerX(getPlayerX() - 3);
+                setPlayerX(getPlayerX() - (getPlayerSpeed() -1));
             }
         }
         //Standing
-        if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.S) && !Gdx.input.isKeyPressed(Input.Keys.A)&& !Gdx.input.isKeyPressed(Input.Keys.UP)&& !Gdx.input.isKeyPressed(Input.Keys.RIGHT)&& !Gdx.input.isKeyPressed(Input.Keys.DOWN)&& !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+        if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.S) && !Gdx.input.isKeyPressed(Input.Keys.A) && !Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.DOWN) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
             setCharacterWalkingAnimation(getCharacterStandingAnimation());
+        }
+
+        //Sprint
+        if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT) && !isSprinting) {
+            setPlayerSpeed(getPlayerSpeed() + 2);
+            isSprinting = true;
+        }
+        if (!Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT) && isSprinting) {
+            setPlayerSpeed(getPlayerSpeed() - 2);
+            isSprinting = false;
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) && !isSprinting) {
+            setPlayerSpeed(getPlayerSpeed() + 2);
+            isSprinting = true;
+        }
+        if (!Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) && isSprinting) {
+            setPlayerSpeed(getPlayerSpeed() - 2);
+            isSprinting = false;
         }
 
     }
@@ -266,5 +290,13 @@ public class Player {
 
     public Animation<TextureRegion> getCharacterStandingAnimation() {
         return characterStandingAnimation;
+    }
+
+    public void setPlayerSpeed(int playerSpeed) {
+        this.playerSpeed = playerSpeed;
+    }
+
+    public int getPlayerSpeed() {
+        return playerSpeed;
     }
 }
