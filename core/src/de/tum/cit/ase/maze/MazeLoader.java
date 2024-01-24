@@ -52,7 +52,6 @@ public class MazeLoader {
                 break;
         }
     }
-
     public static void loadMap(String filePath) {
 
         FileHandle file = Gdx.files.internal(filePath);

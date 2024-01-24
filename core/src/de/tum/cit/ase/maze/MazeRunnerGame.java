@@ -110,7 +110,6 @@ public class MazeRunnerGame extends Game {
             menuScreen = null;
         }
     }
-
     /**
      * Loads the character animation from the character.png file.
      */

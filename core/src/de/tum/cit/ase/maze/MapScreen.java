@@ -129,6 +129,7 @@ public class MapScreen implements Screen {
             }
         });
     }
+
     public TextureRegion[][] getMazeMap() {
         return mazeMap;
     }
