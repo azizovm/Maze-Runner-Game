@@ -32,19 +32,19 @@ public class MazeLoader {
         // Load maze data based on the map number
         switch (mapNumber) {
             case 1:
-                loadMap("C:\\Users\\meziz\\IdeaProjects\\fophn2324infun2324projectworkx-thelast\\maps\\level-1.properties");
+                loadMap("maps/level-1.properties");
                 break;
             case 2:
-                loadMap("C:\\Users\\meziz\\IdeaProjects\\fophn2324infun2324projectworkx-thelast\\maps\\level-2.properties");
+                loadMap("maps/level-2.properties");
                 break;
             case 3:
-                loadMap("C:\\Users\\meziz\\IdeaProjects\\fophn2324infun2324projectworkx-thelast\\maps\\level-3.properties");
+                loadMap("maps/level-3.properties");
                 break;
             case 4:
-                loadMap("C:\\Users\\meziz\\IdeaProjects\\fophn2324infun2324projectworkx-thelast\\maps\\level-4.properties");
+                loadMap("maps/level-4.properties");
                 break;
             case 5:
-                loadMap("C:\\Users\\meziz\\IdeaProjects\\fophn2324infun2324projectworkx-thelast\\maps\\level-5.properties");
+                loadMap("maps/level-5.properties");
                 break;
             default:
                 // Default to an empty map or handle the case appropriately
@@ -70,8 +70,8 @@ public class MazeLoader {
         scanner.close();
 
         mazeMap = new TextureRegion[Collections.max(rows) + 1][Collections.max(cols) + 1];
-        Texture texture = new Texture(Gdx.files.internal("C:\\Users\\meziz\\IdeaProjects\\fophn2324infun2324projectworkx-thelast\\assets\\basictiles.png"));
-        Texture texture1 = new Texture(Gdx.files.internal("C:\\Users\\meziz\\IdeaProjects\\fophn2324infun2324projectworkx-thelast\\assets\\mobs.png"));
+        Texture texture = new Texture(Gdx.files.internal("basictiles.png"));
+        Texture texture1 = new Texture(Gdx.files.internal("mobs.png"));
         for (int i = 0; i < types.size(); i++) {
             switch (types.get(i)) {
                 case 0:

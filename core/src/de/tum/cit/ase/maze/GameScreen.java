@@ -3,10 +3,14 @@ package de.tum.cit.ase.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
+
+import java.awt.*;
 
 /**
  * The GameScreen class is responsible for rendering the gameplay screen.
@@ -15,24 +19,28 @@ import com.badlogic.gdx.utils.ScreenUtils;
 public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
+    private final Player player;
 
-    private KeyHandler keyHandler;
-    private Player player;
+    private ShapeRenderer shapeRenderer;
+
     private final OrthographicCamera camera;
     private TextureRegion[][] mazeMap;
     private final BitmapFont font;
 
     private float sinusInput = 0f;
+
     /**
      * Constructor for GameScreen. Sets up the camera and font.
      *
      * @param game The main game class, used to access global resources and methods.
      */
-    public GameScreen(MazeRunnerGame game, TextureRegion[][] mazeMap) {
+    public GameScreen(MazeRunnerGame game, TextureRegion[][] mazeMap, Player player) {
         this.game = game;
         this.mazeMap = mazeMap;
-        keyHandler = new KeyHandler(game);
-        player = new Player(0, 0, 64, 128, 3);
+        this.player = player;
+
+        shapeRenderer = new ShapeRenderer();
+
         // Create and configure the camera for the game view
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
@@ -40,6 +48,8 @@ public class GameScreen implements Screen {
 
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
+
+        player.loadCharacterAnimation();
     }
 
 
@@ -47,7 +57,7 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         // Check for escape key press to go back to the menu
-        keyHandler.handlerInput();
+        player.handlerInput();
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToMenu();
         }
@@ -66,31 +76,35 @@ public class GameScreen implements Screen {
 
         game.getSpriteBatch().begin(); // Important to call this before drawing anything
 
-        // Render the text
 
         drawMazeElements();
-        font.draw(game.getSpriteBatch(), "Press ESC to go to menu", textX, textY);
 
         // Draw the character next to the text :) / We can reuse sinusInput here
         game.getSpriteBatch().draw(
-                player.getCharacterDownAnimation().getKeyFrame(sinusInput, false),
-                player.getPlayerX(),
-                player.getPlayerY(),
-                player.getPlayerWidth(),
-                player.getPlayerHeight()
-
-
+                player.getCharacterWalkingAnimation().getKeyFrame(sinusInput, true),
+                player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight()
         );
 
+
         game.getSpriteBatch().end(); // Important to call this after drawing everything
+        // Render the hitbox
+        shapeRenderer.setProjectionMatrix(camera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(Color.RED);
+        shapeRenderer.rect(
+                player.getPlayerX() + player.getPlayerWidth() /10, player.getPlayerY() + (float) player.getPlayerHeight() /5, player.getPlayerWidth() - player.getPlayerWidth() /5, player.getPlayerHeight() /2
+        );
+        shapeRenderer.end();
     }
-    private void drawMazeElements(){
+
+    private void drawMazeElements() {
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
-                game.getSpriteBatch().draw(mazeMap[r][c],c*60,r*60,60,60);
+                game.getSpriteBatch().draw(mazeMap[r][c], c * 60, r * 60, 60, 60);
             }
         }
     }
+
 
     @Override
     public void resize(int width, int height) {

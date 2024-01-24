@@ -39,7 +39,8 @@ public class MazeRunnerGame extends Game {
     private Animation<TextureRegion> characterRightAnimation;
     private Animation<TextureRegion> characterStandAnimation;
     private NativeFileChooser fileChooser;
-   // private Map<Point,Integer> mazeData = new HashMap<>();
+    // private Map<Point,Integer> mazeData = new HashMap<>();
+
     /**
      * Constructor for MazeRunnerGame.
      *
@@ -48,7 +49,8 @@ public class MazeRunnerGame extends Game {
     public MazeRunnerGame(NativeFileChooser fileChooser) {
         super();
     }
-    public void showFileChooser(){
+
+    public void showFileChooser() {
         NativeFileChooserConfiguration conf = new NativeFileChooserConfiguration();
         conf.directory = Gdx.files.internal("");
         fileChooser.chooseFile(conf, new NativeFileChooserCallback() {
@@ -77,7 +79,7 @@ public class MazeRunnerGame extends Game {
     public void create() {
         spriteBatch = new SpriteBatch(); // Create SpriteBatch
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
-        this.loadCharacterAnimation(); // Load character animation
+        // Load character animation
 
         // Play some background music
         // Background sound
@@ -104,32 +106,17 @@ public class MazeRunnerGame extends Game {
      */
     public void goToGame(TextureRegion[][] mazeMap) {
 
-        this.setScreen(new GameScreen(this,mazeMap)); // Set the current screen to GameScreen
+        this.setScreen(new GameScreen(this, mazeMap, new Player(0,0,55,110,3))); // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
         }
     }
+
     /**
      * Loads the character animation from the character.png file.
      */
-    private void loadCharacterAnimation() {
-        Texture walkSheet = new Texture(Gdx.files.internal("character.png"));
 
-        int frameWidth = 16;
-        int frameHeight = 32;
-        int animationFrames = 4;
-
-        // libGDX internal Array instead of ArrayList because of performance
-        Array<TextureRegion> walkFrames = new Array<>(TextureRegion.class);
-
-        // Add all frames to the animation
-        for (int col = 0; col < animationFrames; col++) {
-            walkFrames.add(new TextureRegion(walkSheet, col * frameWidth, 0, frameWidth, frameHeight));
-        }
-
-        characterDownAnimation = new Animation<>(0.1f, walkFrames);
-    }
 
     /**
      * Cleans up resources when the game is disposed.
