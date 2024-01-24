@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
+
     private KeyHandler keyHandler;
     private Player player;
     private final OrthographicCamera camera;
