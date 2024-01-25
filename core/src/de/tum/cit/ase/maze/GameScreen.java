@@ -104,7 +104,11 @@ public class GameScreen implements Screen {
         // Render the hitbox Player
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(Color.RED);
+        if(player.isHitboxShowOn()){
+            shapeRenderer.setColor(Color.RED);
+        }else{
+            shapeRenderer.setColor(Color.PURPLE);
+        }
         shapeRenderer.rect(
                 player.getPlayerX() + (float) player.getPlayerWidth() / 10, player.getPlayerY() + (float) player.getPlayerHeight() / 5, player.getPlayerWidth() - (float) player.getPlayerWidth() / 5, (float) player.getPlayerHeight() / 3
         );
@@ -113,7 +117,11 @@ public class GameScreen implements Screen {
         // Render the hitbox Wall
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(Color.BLUE);
+        if(player.isHitboxShowOn()){
+            shapeRenderer.setColor(Color.BLUE);
+        }else{
+            shapeRenderer.setColor(Color.PURPLE);
+        }
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 if (MazeLoader.getMazeMapType()[r][c] == 1) {
@@ -139,7 +147,11 @@ public class GameScreen implements Screen {
         // Render the hitbox Entry
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(Color.YELLOW);
+        if(player.isHitboxShowOn()){
+            shapeRenderer.setColor(Color.YELLOW);
+        }else{
+            shapeRenderer.setColor(Color.PURPLE);
+        }
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 if (MazeLoader.getMazeMapType()[r][c] == 2) {
@@ -161,7 +173,11 @@ public class GameScreen implements Screen {
         // Render the hitbox Exit
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(Color.GREEN);
+        if(player.isHitboxShowOn()){
+            shapeRenderer.setColor(Color.GREEN);
+        }else{
+            shapeRenderer.setColor(Color.PURPLE);
+        }
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 if (MazeLoader.getMazeMapType()[r][c] == 3) {
@@ -179,7 +195,11 @@ public class GameScreen implements Screen {
         // Render the hitbox Trap
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(Color.PINK);
+        if(player.isHitboxShowOn()){
+            shapeRenderer.setColor(Color.PINK);
+        }else{
+            shapeRenderer.setColor(Color.PURPLE);
+        }
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 if (MazeLoader.getMazeMapType()[r][c] == 4) {
@@ -202,7 +222,11 @@ public class GameScreen implements Screen {
         // Render the hitbox Enemy
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(Color.PURPLE);
+        if(player.isHitboxShowOn()){
+            shapeRenderer.setColor(Color.PURPLE);
+        }else{
+            shapeRenderer.setColor(Color.PURPLE);
+        }
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 if (MazeLoader.getMazeMapType()[r][c] == 5) {
@@ -224,7 +248,11 @@ public class GameScreen implements Screen {
         // Render the hitbox Key
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(Color.CYAN);
+        if(player.isHitboxShowOn()){
+            shapeRenderer.setColor(Color.CYAN);
+        }else{
+            shapeRenderer.setColor(Color.PURPLE);
+        }
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 if (MazeLoader.getMazeMapType()[r][c] == 6) {

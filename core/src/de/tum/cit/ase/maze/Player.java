@@ -44,6 +44,8 @@ public class Player {
 
     private boolean isSprinting;
 
+    private boolean isHitboxShowOn;
+
     Rectangle hitbox;
 
     // Character animation Walk
@@ -64,8 +66,8 @@ public class Player {
         this.playerHealth = playerHealth;
         this.playerSpeed = playerSpeed;
 
-        playerHitboxX =  playerX +  playerWidth / 10;
-        playerHitboxY =playerY + playerHeight / 5;
+        playerHitboxX = playerX + playerWidth / 10;
+        playerHitboxY = playerY + playerHeight / 5;
         playerHitboxWidth = playerWidth - playerWidth / 5;
         playerHitboxHeight = playerHeight / 3;
 
@@ -83,6 +85,8 @@ public class Player {
 
         canTakeDamage = true;
         damageTimer = 0;
+
+        isHitboxShowOn = false;
 
         this.hitbox = new Rectangle(getPlayerX(), getPlayerY(), getPlayerWidth(), getPlayerHeight());
 
@@ -152,16 +156,16 @@ public class Player {
             if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
                 //Animation Down
                 setCharacterWalkingAnimation(getCharacterDownAnimation());
-                if(!isTouchingDownWall()) {
+                if (!isTouchingDownWall()) {
                     setPlayerY(getPlayerY() - getPlayerSpeed());
                 }
             } else {
-                if(!isTouchingDownWall()) {
+                if (!isTouchingDownWall()) {
                     setPlayerY(getPlayerY() - (getPlayerSpeed() - 1));
                 }
             }
         }
-        if(!Gdx.input.isKeyPressed(Input.Keys.S)){
+        if (!Gdx.input.isKeyPressed(Input.Keys.S)) {
             isMovingDown = false;
         }
         //Right
@@ -284,6 +288,15 @@ public class Player {
         if (!Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) && isSprinting) {
             setPlayerSpeed(getPlayerSpeed() - 2);
             isSprinting = false;
+        }
+
+        //Hitbox show
+        if (Gdx.input.isKeyJustPressed(Input.Keys.H)) {
+            if (!isHitboxShowOn) {
+                isHitboxShowOn = true;
+            } else {
+                isHitboxShowOn = false;
+            }
         }
 
     }
@@ -527,5 +540,13 @@ public class Player {
 
     public void setPlayerHitboxHeight(int playerHitboxHeight) {
         this.playerHitboxHeight = playerHitboxHeight;
+    }
+
+    public void setHitboxShowOn(boolean hitboxShowOn) {
+        isHitboxShowOn = hitboxShowOn;
+    }
+
+    public boolean isHitboxShowOn() {
+        return isHitboxShowOn;
     }
 }
