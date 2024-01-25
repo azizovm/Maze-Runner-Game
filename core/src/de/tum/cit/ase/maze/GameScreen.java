@@ -5,8 +5,6 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -87,7 +85,7 @@ public class GameScreen implements Screen {
 
         //Player
         game.getSpriteBatch().draw(
-                player.getCharacterStandingAnimation().getKeyFrame(sinusInput, true),
+                player.getCharacterAnimation().getKeyFrame(sinusInput, true),
                 player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight()
         );
 
@@ -354,7 +352,7 @@ public class GameScreen implements Screen {
         }
 
 
-        if (!player.isCanTakeDamage() && player.getDamageTimer() < 100) {
+        if (!player.isCanTakeDamage() && player.getDamageTimer() < player.getDamageCooldown()) {
             player.setDamageTimer(player.getDamageTimer() + 1);
         } else {
             player.setCanTakeDamage(true);

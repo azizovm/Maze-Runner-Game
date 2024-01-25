@@ -35,7 +35,7 @@ public class MazeRunnerGame extends Game {
      */
     public MazeRunnerGame(NativeFileChooser fileChooser) {
         super();
-        this.fileChooser= fileChooser;
+        this.fileChooser = fileChooser;
     }
 
     public void showFileChooser() {
@@ -94,7 +94,7 @@ public class MazeRunnerGame extends Game {
      */
     public void goToGame(TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2) {
 
-        this.setScreen(new GameScreen(this, mazeMap,mazeMap2, new Player(0,0,55,110,3, 3))); // Set the current screen to GameScreen
+        this.setScreen(new GameScreen(this, mazeMap, mazeMap2, new Player(0, 0, 55, 110, 3, 3, 70))); // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;

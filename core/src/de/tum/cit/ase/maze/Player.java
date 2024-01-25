@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
+
 import java.awt.*;
 
 
@@ -14,15 +15,11 @@ public class Player {
     //Player position and size
     private int playerX;
     private int playerY;
-    private int playerWidth;
-    private int playerHeight;
+    private final int playerWidth;
+    private final int playerHeight;
 
-    //Player hitbox position and size
+    //Player hitbox
     Rectangle hitbox;
-    private int playerHitboxX;
-    private int playerHitboxY;
-    private int playerHitboxWidth;
-    private int playerHitboxHeight;
 
     //Player Attributes
     private int playerHealth;
@@ -30,12 +27,18 @@ public class Player {
 
     private boolean canTakeDamage;
     private int damageTimer;
+    private final int damageCooldown;
 
     private boolean sprinting;
     private boolean hitboxVisible;
-    private boolean outOfSpawn;
+    private boolean outOfEntry;
     private boolean hitWall;
     private boolean hasKey;
+
+    private boolean entryOpenUp;
+    private boolean entryOpenRight;
+    private boolean entryOpenDown;
+    private boolean entryOpenLeft;
 
     //Maze for collision
     int[][] rectX;
@@ -43,19 +46,19 @@ public class Player {
     int[][] rectWidth;
     int[][] rectHeight;
 
-    // Character animation
+    //Character animation
     private Animation<TextureRegion> characterAnimation;
     private Animation<TextureRegion> characterStandingAnimation;
-    private Animation<TextureRegion> characterDownAnimation;
-    private Animation<TextureRegion> characterRightAnimation;
     private Animation<TextureRegion> characterUpAnimation;
+    private Animation<TextureRegion> characterRightAnimation;
+    private Animation<TextureRegion> characterDownAnimation;
     private Animation<TextureRegion> characterLeftAnimation;
 
     private Animation<TextureRegion> characterHealthAnimation;
     private Animation<TextureRegion> characterKeyStatusAnimation;
 
     //Constructor
-    public Player(int playerX, int playerY, int playerWidth, int playerHeight, int playerHealth, int playerSpeed) {
+    public Player(int playerX, int playerY, int playerWidth, int playerHeight, int playerHealth, int playerSpeed, int damageCooldown) {
 
         this.playerX = playerX;
         this.playerY = playerY;
@@ -64,302 +67,251 @@ public class Player {
         this.playerHealth = playerHealth;
         this.playerSpeed = playerSpeed;
 
-        playerHitboxX = playerX + playerWidth / 10;
-        playerHitboxY = playerY + playerHeight / 5;
-        playerHitboxWidth = playerWidth - playerWidth / 5;
-        playerHitboxHeight = playerHeight / 3;
-        hitbox = new Rectangle(playerHitboxX, playerHitboxY, playerHitboxWidth, playerHitboxHeight);
+        hitbox = new Rectangle(getPlayerX() + getPlayerWidth() / 10, getPlayerY() + getPlayerHeight() / 5, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3);
 
         canTakeDamage = true;
         damageTimer = 0;
+        this.damageCooldown = damageCooldown;
 
         sprinting = false;
         hitboxVisible = false;
-        outOfSpawn = false;
+        outOfEntry = false;
         hitWall = false;
         hasKey = false;
 
-         rectX = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
-         rectY = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
-         rectWidth = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
-         rectHeight = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
+        entryOpenUp = false;
+        entryOpenRight = false;
+        entryOpenDown = false;
+        entryOpenLeft = false;
+
+        rectX = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
+        rectY = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
+        rectWidth = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
+        rectHeight = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
+
+        for (int r = 0; r < MazeLoader.getMazeMap().length; r++) {
+            for (int c = 0; c < MazeLoader.getMazeMap()[0].length; c++) {
+                rectX[r][c] = c * 60;
+                rectY[r][c] = r * 60;
+                rectWidth[r][c] = 60;
+                rectHeight[r][c] = 60;
+            }
+        }
 
     }
 
+    //Loads character animation
     void loadCharacterAnimation() {
-        Texture walkSheet = new Texture(Gdx.files.internal("character.png"));
-        Texture walkSheet2 = new Texture(Gdx.files.internal("objects.png"));
-        Texture walkSheet3 = new Texture(Gdx.files.internal("basictiles.png"));
+
+        //Files
+        Texture walkSheetCharacter = new Texture(Gdx.files.internal("character.png"));
+        Texture walkSheetObjects = new Texture(Gdx.files.internal("objects.png"));
+        Texture walkSheetBasicTiles = new Texture(Gdx.files.internal("basictiles.png"));
 
         int frameWidth = 16;
-        int frameHeight = 32;
+        int frameHeight = 16;
         int animationFrames = 4;
+        float frameDuration = 0.1f;
 
-        //Walk
-        Array<TextureRegion> standingFrames = new Array<>(TextureRegion.class);
+        //Frames
         Array<TextureRegion> walkFrames = new Array<>(TextureRegion.class);
-        Array<TextureRegion> walkFramesDown = new Array<>(TextureRegion.class);
-        Array<TextureRegion> walkFramesRight = new Array<>(TextureRegion.class);
-        Array<TextureRegion> walkFramesUp = new Array<>(TextureRegion.class);
-        Array<TextureRegion> walkFramesLeft = new Array<>(TextureRegion.class);
+        Array<TextureRegion> standFrames = new Array<>(TextureRegion.class);
+        Array<TextureRegion> walkUpFrames = new Array<>(TextureRegion.class);
+        Array<TextureRegion> waldRightFrames = new Array<>(TextureRegion.class);
+        Array<TextureRegion> walkDownFrames = new Array<>(TextureRegion.class);
+        Array<TextureRegion> walkLeftFrames = new Array<>(TextureRegion.class);
 
         Array<TextureRegion> healthFrames = new Array<>(TextureRegion.class);
         Array<TextureRegion> keyStatusFrames = new Array<>(TextureRegion.class);
 
-        // Add frames for moving
-        for (int col = 0; col < 1; col++) {
-            standingFrames.add(new TextureRegion(walkSheet, col * frameWidth, 0, frameWidth, frameHeight));
-        }
-        // Add frames for moving
-        for (int col = 0; col < 1; col++) {
-            walkFrames.add(new TextureRegion(walkSheet, col * frameWidth, 0, frameWidth, frameHeight));
-        }
-        // Add frames for moving down
-        for (int col = 0; col < animationFrames; col++) {
-            walkFramesDown.add(new TextureRegion(walkSheet, col * frameWidth, 0, frameWidth, frameHeight));
-        }
-        // Add frames for moving right
-        for (int col = 0; col < animationFrames; col++) {
-            walkFramesRight.add(new TextureRegion(walkSheet, col * frameWidth, frameHeight, frameWidth, frameHeight));
-        }
-        // Add frames for moving up
-        for (int col = 0; col < animationFrames; col++) {
-            walkFramesUp.add(new TextureRegion(walkSheet, col * frameWidth, frameHeight * 2, frameWidth, frameHeight));
-        }
-        // Add frames for moving left
-        for (int col = 0; col < animationFrames; col++) {
-            walkFramesLeft.add(new TextureRegion(walkSheet, col * frameWidth, frameHeight * 3, frameWidth, frameHeight));
-        }
-        // Add frames for Health
-        healthFrames.add(new TextureRegion(walkSheet2, 64, 0, frameWidth, 16));
-        // Add frames for KeyStatus
-        keyStatusFrames.add(new TextureRegion(walkSheet3, 48, 8 * 16, 16, 16));
+        //Add frames for moving
+        walkFrames.add(new TextureRegion(walkSheetCharacter, 0, 0, frameWidth, 2 * frameHeight));
 
-        characterStandingAnimation = new Animation<>(0.1f, standingFrames);
-        characterAnimation = new Animation<>(0.1f, walkFrames);
-        characterDownAnimation = new Animation<>(0.1f, walkFramesDown);
-        characterRightAnimation = new Animation<>(0.1f, walkFramesRight);
-        characterUpAnimation = new Animation<>(0.1f, walkFramesUp);
-        characterLeftAnimation = new Animation<>(0.1f, walkFramesLeft);
+        //Add frames for standing
+        standFrames.add(new TextureRegion(walkSheetCharacter, 0, 0, frameWidth, 2 * frameHeight));
 
-        characterHealthAnimation = new Animation<>(0.1f, healthFrames);
-        characterKeyStatusAnimation = new Animation<>(0.1f, keyStatusFrames);
+        //Add frames for moving up
+        for (int col = 0; col < animationFrames; col++) {
+            walkUpFrames.add(new TextureRegion(walkSheetCharacter, col * frameWidth, 4 * frameHeight, frameWidth, 2 * frameHeight));
+        }
+
+        //Add frames for moving right
+        for (int col = 0; col < animationFrames; col++) {
+            waldRightFrames.add(new TextureRegion(walkSheetCharacter, col * frameWidth, 2 * frameHeight, frameWidth, 2 * frameHeight));
+        }
+
+        //Add frames for moving down
+        for (int col = 0; col < animationFrames; col++) {
+            walkDownFrames.add(new TextureRegion(walkSheetCharacter, col * frameWidth, 0, frameWidth, 2 * frameHeight));
+        }
+
+        //Add frames for moving left
+        for (int col = 0; col < animationFrames; col++) {
+            walkLeftFrames.add(new TextureRegion(walkSheetCharacter, col * frameWidth, 6 * frameHeight, frameWidth, 2 * frameHeight));
+        }
+
+        //Add frames for Health
+        healthFrames.add(new TextureRegion(walkSheetObjects, 4 * frameHeight, 0, frameWidth, frameHeight));
+
+        //Add frames for KeyStatus
+        keyStatusFrames.add(new TextureRegion(walkSheetBasicTiles, 3 * frameWidth, 8 * frameHeight, frameWidth, frameHeight));
+
+        characterAnimation = new Animation<>(frameDuration, walkFrames);
+        characterStandingAnimation = new Animation<>(frameDuration, standFrames);
+        characterUpAnimation = new Animation<>(frameDuration, walkUpFrames);
+        characterRightAnimation = new Animation<>(frameDuration, waldRightFrames);
+        characterDownAnimation = new Animation<>(frameDuration, walkDownFrames);
+        characterLeftAnimation = new Animation<>(frameDuration, walkLeftFrames);
+
+        characterHealthAnimation = new Animation<>(frameDuration, healthFrames);
+        characterKeyStatusAnimation = new Animation<>(frameDuration, keyStatusFrames);
     }
 
+    //Key handler
     public void handlerInput() {
-        //Walking
-        //Down
-        if (Gdx.input.isKeyPressed(Input.Keys.S) && !Gdx.input.isKeyPressed(Input.Keys.W)) {
-            if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
-                //Animation Down
-                setCharacterAnimation(getCharacterDownAnimation());
-                if (isValidMove(0, -5)) {
-                    setPlayerY(getPlayerY() - getPlayerSpeed());
-                }
-            } else {
-                if (isValidMove(0, -5)) {
-                    setPlayerY(getPlayerY() - (getPlayerSpeed() - 1));
-                }
 
-            }
-        }
-        if (!Gdx.input.isKeyPressed(Input.Keys.S)) {
-        }
-        //Right
-        if (Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
-
-            //Animation Right
-            setCharacterAnimation(getCharacterRightAnimation());
-            if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
-                if (isValidMove(5, 0)) {
-                    setPlayerX(getPlayerX() + getPlayerSpeed());
-                }
-            } else {
-                if (isValidMove(5, 0)) {
-                    setPlayerX(getPlayerX() + (getPlayerSpeed() - 1));
-                }
-
-            }
-        }
+        //Walking WASD and Keys
         //Up
-
-        if (Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
-
+        if ((Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.UP)) && (!Gdx.input.isKeyPressed(Input.Keys.S) && !Gdx.input.isKeyPressed(Input.Keys.DOWN))) {
+            //Only one animation and diagonal movement
             if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
-                //Animation Up
                 setCharacterAnimation(getCharacterUpAnimation());
-                if (isValidMove(0, 5)) {
+                if (isValidMove(0, playerSpeed) && !entryOpenUp) {
                     setPlayerY(getPlayerY() + getPlayerSpeed());
                 }
             } else {
-                if (isValidMove(0, 5)) {
-                    setPlayerY(getPlayerY() + (getPlayerSpeed() - 1));
-                }
-            }
-        }
-        //Left
-
-        if (Gdx.input.isKeyPressed(Input.Keys.A) && !Gdx.input.isKeyPressed(Input.Keys.D)) {
-
-            //Animation Left
-            setCharacterAnimation(getCharacterLeftAnimation());
-            if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
-                if (isValidMove(-5, 0)) {
-                    setPlayerX(getPlayerX() - getPlayerSpeed());
-                }
-            } else {
-                if (isValidMove(-5, 0)) {
-                    setPlayerX(getPlayerX() - (getPlayerSpeed() - 1));
-                }
-
-            }
-        }
-        //Walking
-        //Down
-
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN) && !Gdx.input.isKeyPressed(Input.Keys.UP)) {
-            if (!Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-                //Animation Down
-                setCharacterAnimation(getCharacterDownAnimation());
-                if (isValidMove(0, -5)) {
-                    setPlayerY(getPlayerY() - getPlayerSpeed());
-                }
-            } else {
-                if (isValidMove(0, -5)) {
-                    setPlayerY(getPlayerY() - (getPlayerSpeed() - 1));
-                }
-
-            }
-        }
-        //Right
-
-        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            //Animation Right
-            setCharacterAnimation(getCharacterRightAnimation());
-            if (!Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-                if (isValidMove(5, 0)) {
-                    setPlayerX(getPlayerX() + getPlayerSpeed());
-                }
-            } else {
-                if (isValidMove(5, 0)) {
-                    setPlayerX(getPlayerX() + (getPlayerSpeed() - 1));
-                }
-
-            }
-        }
-        //Up
-
-        if (Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-            if (!Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-                //Animation Up
-                setCharacterAnimation(getCharacterUpAnimation());
-                if (isValidMove(0, 5)) {
-                    setPlayerY(getPlayerY() + getPlayerSpeed());
-                }
-            } else {
-                if (isValidMove(0, 5)) {
+                if (isValidMove(0, playerSpeed) && !entryOpenUp) {
                     setPlayerY(getPlayerY() + (getPlayerSpeed() - 1));
                 }
             }
 
         }
-        //Left
 
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT) && !Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-            //Animation Left
+        //Right
+        if ((Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) && (!Gdx.input.isKeyPressed(Input.Keys.A) && !Gdx.input.isKeyPressed(Input.Keys.LEFT))) {
+            //Only one animation and diagonal movement
+            setCharacterAnimation(getCharacterRightAnimation());
+            if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
+                if (isValidMove(playerSpeed, 0) && !entryOpenRight) {
+                    setPlayerX(getPlayerX() + getPlayerSpeed());
+                }
+            } else {
+                if (isValidMove(playerSpeed, 0) && !entryOpenRight) {
+                    setPlayerX(getPlayerX() + (getPlayerSpeed() - 1));
+                }
+
+            }
+
+        }
+
+        //Down
+        if ((Gdx.input.isKeyPressed(Input.Keys.S) || Gdx.input.isKeyPressed(Input.Keys.DOWN)) && (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.UP))) {
+            //Only one animation and diagonal movement
+            if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
+                setCharacterAnimation(getCharacterDownAnimation());
+                if (isValidMove(0, -playerSpeed) && !entryOpenDown) {
+                    setPlayerY(getPlayerY() - getPlayerSpeed());
+                }
+            } else {
+                if (isValidMove(0, -playerSpeed) && !entryOpenDown) {
+                    setPlayerY(getPlayerY() - (getPlayerSpeed() - 1));
+                }
+
+            }
+
+        }
+
+        //Left
+        if ((Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT)) && (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.RIGHT))) {
+            //Only one animation and diagonal movement
             setCharacterAnimation(getCharacterLeftAnimation());
-            if (!Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-                if (isValidMove(-5, 0)) {
+            if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
+                if (isValidMove(-playerSpeed, 0) && !entryOpenLeft) {
                     setPlayerX(getPlayerX() - getPlayerSpeed());
                 }
             } else {
-                if (isValidMove(-5, 0)) {
+                if (isValidMove(-playerSpeed, 0) && !entryOpenLeft) {
                     setPlayerX(getPlayerX() - (getPlayerSpeed() - 1));
                 }
 
             }
+
         }
+
         //Standing
         if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.S) && !Gdx.input.isKeyPressed(Input.Keys.A) && !Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.DOWN) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
             setCharacterAnimation(getCharacterStandingAnimation());
         }
 
         //Sprint
-        if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT) && !sprinting) {
+        if ((Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT) || Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)) && !sprinting) {
             setPlayerSpeed(getPlayerSpeed() + 2);
             sprinting = true;
-        }
-        if (!Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT) && sprinting) {
-            setPlayerSpeed(getPlayerSpeed() - 2);
-            sprinting = false;
-        }
-        if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) && !sprinting) {
-            setPlayerSpeed(getPlayerSpeed() + 2);
-            sprinting = true;
-        }
-        if (!Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) && sprinting) {
+        } else if (!Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) && sprinting) {
             setPlayerSpeed(getPlayerSpeed() - 2);
             sprinting = false;
         }
 
-        //Hitbox show
+        //Show hitbox
         if (Gdx.input.isKeyJustPressed(Input.Keys.H)) {
-            if (!hitboxVisible) {
-                hitboxVisible = true;
-            } else {
-                hitboxVisible = false;
-            }
+            hitboxVisible = !hitboxVisible;
         }
-
     }
 
     private boolean isValidMove(int x, int y) {
+
         hitWall = false;
+
         for (int r = 0; r < MazeLoader.getMazeMap().length; r++) {
-            if (hitWall) {
-                break;
-            }
+
+            if (hitWall) break;
+
             for (int c = 0; c < MazeLoader.getMazeMap()[0].length; c++) {
+
+                //Hit wall
                 if (MazeLoader.getMazeMapType()[r][c] == 1) {
-                    rectX[r][c] = c * 60;
-                    rectY[r][c] = r * 60;
-                    rectWidth[r][c] = 60;
-                    rectHeight[r][c] = 60;
                     if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
                         hitWall = true;
                         break;
-                    } else {
-                        hitWall = false;
                     }
                 }
+
+                //Hit entry
                 if (MazeLoader.getMazeMapType()[r][c] == 2) {
-                    rectX[r][c] = c * 60;
-                    rectY[r][c] = r * 60;
-                    rectWidth[r][c] = 60;
-                    rectHeight[r][c] = 60;
-                    if (!GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
-                        outOfSpawn = true;
+                    if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
+                        // Don't walk out of maze
+                        if (r == 0) {
+                            entryOpenUp = true;
+                        } else if (r == MazeLoader.getMazeMap().length) {
+                            entryOpenDown = true;
+                        } else if (c == 0) {
+                            entryOpenLeft = true;
+                        } else if (c == MazeLoader.getMazeMap()[0].length) {
+                            entryOpenRight = true;
+                        }
+                    } else {
+                        //Entry becomes solid after leaving
+                        outOfEntry = true;
+                        entryOpenUp = false;
+                        entryOpenRight = false;
+                        entryOpenDown = false;
+                        entryOpenLeft = false;
                     }
-                    if (outOfSpawn) {
+                    if (outOfEntry) {
                         if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
                             hitWall = true;
                             break;
-                        } else {
-                            hitWall = false;
                         }
                     }
                 }
+
+                //Hit exit
                 if (MazeLoader.getMazeMapType()[r][c] == 3) {
-                    rectX[r][c] = c * 60;
-                    rectY[r][c] = r * 60;
-                    rectWidth[r][c] = 60;
-                    rectHeight[r][c] = 60;
+                    //Exit is solid until key is collected
                     if (!hasKey) {
                         if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
                             hitWall = true;
                             break;
-                        } else {
-                            hitWall = false;
                         }
                     }
                 }
@@ -367,7 +319,6 @@ public class Player {
             }
         }
         return !hitWall;
-
     }
 
     public int getPlayerX() {
@@ -386,26 +337,6 @@ public class Player {
         return playerHeight;
     }
 
-    public Rectangle getHitbox() {
-        return hitbox;
-    }
-
-    public int getPlayerHitboxX() {
-        return playerHitboxX;
-    }
-
-    public int getPlayerHitboxY() {
-        return playerHitboxY;
-    }
-
-    public int getPlayerHitboxWidth() {
-        return playerHitboxWidth;
-    }
-
-    public int getPlayerHitboxHeight() {
-        return playerHitboxHeight;
-    }
-
     public int getPlayerHealth() {
         return playerHealth;
     }
@@ -418,44 +349,17 @@ public class Player {
         return canTakeDamage;
     }
 
-    public int getDamageTimer() {
-        return damageTimer;
+    public int getDamageCooldown() {
+        return damageCooldown;
     }
 
-    public boolean isSprinting() {
-        return sprinting;
-    }
 
     public boolean isHitboxVisible() {
         return hitboxVisible;
     }
 
-    public boolean isOutOfSpawn() {
-        return outOfSpawn;
-    }
-
-    public boolean isHitWall() {
-        return hitWall;
-    }
-
     public boolean isHasKey() {
         return hasKey;
-    }
-
-    public int[][] getRectX() {
-        return rectX;
-    }
-
-    public int[][] getRectY() {
-        return rectY;
-    }
-
-    public int[][] getRectWidth() {
-        return rectWidth;
-    }
-
-    public int[][] getRectHeight() {
-        return rectHeight;
     }
 
     public Animation<TextureRegion> getCharacterAnimation() {
@@ -498,34 +402,6 @@ public class Player {
         this.playerY = playerY;
     }
 
-    public void setPlayerWidth(int playerWidth) {
-        this.playerWidth = playerWidth;
-    }
-
-    public void setPlayerHeight(int playerHeight) {
-        this.playerHeight = playerHeight;
-    }
-
-    public void setHitbox(Rectangle hitbox) {
-        this.hitbox = hitbox;
-    }
-
-    public void setPlayerHitboxX(int playerHitboxX) {
-        this.playerHitboxX = playerHitboxX;
-    }
-
-    public void setPlayerHitboxY(int playerHitboxY) {
-        this.playerHitboxY = playerHitboxY;
-    }
-
-    public void setPlayerHitboxWidth(int playerHitboxWidth) {
-        this.playerHitboxWidth = playerHitboxWidth;
-    }
-
-    public void setPlayerHitboxHeight(int playerHitboxHeight) {
-        this.playerHitboxHeight = playerHitboxHeight;
-    }
-
     public void setPlayerHealth(int playerHealth) {
         this.playerHealth = playerHealth;
     }
@@ -538,75 +414,19 @@ public class Player {
         this.canTakeDamage = canTakeDamage;
     }
 
-    public void setDamageTimer(int damageTimer) {
-        this.damageTimer = damageTimer;
-    }
-
-    public void setSprinting(boolean sprinting) {
-        this.sprinting = sprinting;
-    }
-
-    public void setHitboxVisible(boolean hitboxVisible) {
-        this.hitboxVisible = hitboxVisible;
-    }
-
-    public void setOutOfSpawn(boolean outOfSpawn) {
-        this.outOfSpawn = outOfSpawn;
-    }
-
-    public void setHitWall(boolean hitWall) {
-        this.hitWall = hitWall;
-    }
-
     public void setHasKey(boolean hasKey) {
         this.hasKey = hasKey;
-    }
-
-    public void setRectX(int[][] rectX) {
-        this.rectX = rectX;
-    }
-
-    public void setRectY(int[][] rectY) {
-        this.rectY = rectY;
-    }
-
-    public void setRectWidth(int[][] rectWidth) {
-        this.rectWidth = rectWidth;
-    }
-
-    public void setRectHeight(int[][] rectHeight) {
-        this.rectHeight = rectHeight;
     }
 
     public void setCharacterAnimation(Animation<TextureRegion> characterAnimation) {
         this.characterAnimation = characterAnimation;
     }
 
-    public void setCharacterStandingAnimation(Animation<TextureRegion> characterStandingAnimation) {
-        this.characterStandingAnimation = characterStandingAnimation;
+    public void setDamageTimer(int damageTimer) {
+        this.damageTimer = damageTimer;
     }
 
-    public void setCharacterDownAnimation(Animation<TextureRegion> characterDownAnimation) {
-        this.characterDownAnimation = characterDownAnimation;
-    }
-
-    public void setCharacterRightAnimation(Animation<TextureRegion> characterRightAnimation) {
-        this.characterRightAnimation = characterRightAnimation;
-    }
-
-    public void setCharacterUpAnimation(Animation<TextureRegion> characterUpAnimation) {
-        this.characterUpAnimation = characterUpAnimation;
-    }
-
-    public void setCharacterLeftAnimation(Animation<TextureRegion> characterLeftAnimation) {
-        this.characterLeftAnimation = characterLeftAnimation;
-    }
-
-    public void setCharacterHealthAnimation(Animation<TextureRegion> characterHealthAnimation) {
-        this.characterHealthAnimation = characterHealthAnimation;
-    }
-
-    public void setCharacterKeyStatusAnimation(Animation<TextureRegion> characterKeyStatusAnimation) {
-        this.characterKeyStatusAnimation = characterKeyStatusAnimation;
+    public int getDamageTimer() {
+        return damageTimer;
     }
 }
