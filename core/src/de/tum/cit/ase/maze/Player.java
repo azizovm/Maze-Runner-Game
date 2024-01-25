@@ -9,7 +9,6 @@ import com.badlogic.gdx.utils.Array;
 
 import java.awt.*;
 
-
 public class Player {
 
     //Player position and size

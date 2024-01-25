@@ -11,19 +11,14 @@ import com.badlogic.gdx.utils.ScreenUtils;
 
 import java.awt.*;
 
-
-/**
- * The GameScreen class is responsible for rendering the gameplay screen.
- * It handles the game logic and rendering of the game elements.
- */
 public class GameScreen implements Screen {
 
     private final MazeRunnerGame game;
     private final Player player;
 
     private ShapeRenderer shapeRenderer;
-
     private final OrthographicCamera camera;
+
     private TextureRegion[][] mazeMap;
     private TextureRegion[][] mazeMap2;
 
