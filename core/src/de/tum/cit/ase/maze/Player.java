@@ -14,7 +14,9 @@ import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 
 import java.awt.*;
 
+
 public class Player {
+
 
     private int playerX;
     private int playerY;
@@ -29,16 +31,6 @@ public class Player {
     private int playerHitboxWidth;
     private int playerHitboxHeight;
 
-    private boolean touchingUpWall;
-    private boolean touchingRightWall;
-    private boolean touchingDownWall;
-    private boolean touchingLeftWall;
-
-    private boolean isMovingUp;
-    private boolean isMovingRight;
-    private boolean isMovingDown;
-    private boolean isMovingLeft;
-
     private boolean canTakeDamage;
     private int damageTimer;
 
@@ -46,7 +38,18 @@ public class Player {
 
     private boolean isHitboxShowOn;
 
+    private boolean isOutOfSpawn;
+
+    private boolean hitAWall;
+
+    private boolean hasKey;
+
     Rectangle hitbox;
+
+    int[][] rectX = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
+    int[][] rectY = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
+    int[][] rectWidth = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
+    int[][] rectHeight = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
 
     // Character animation Walk
     private Animation<TextureRegion> characterStandingAnimation;
@@ -59,6 +62,7 @@ public class Player {
     private Animation<TextureRegion> characterHealthAnimation;
 
     public Player(int playerX, int playerY, int playerWidth, int playerHeight, int playerHealth, int playerSpeed) {
+
         this.playerX = playerX;
         this.playerY = playerY;
         this.playerWidth = playerWidth;
@@ -66,20 +70,12 @@ public class Player {
         this.playerHealth = playerHealth;
         this.playerSpeed = playerSpeed;
 
+        hitAWall = false;
+
         playerHitboxX = playerX + playerWidth / 10;
         playerHitboxY = playerY + playerHeight / 5;
         playerHitboxWidth = playerWidth - playerWidth / 5;
         playerHitboxHeight = playerHeight / 3;
-
-        touchingUpWall = false;
-        touchingRightWall = false;
-        touchingDownWall = false;
-        touchingLeftWall = false;
-
-        isMovingDown = false;
-        isMovingLeft = false;
-        isMovingRight = false;
-        isMovingUp = false;
 
         isSprinting = false;
 
@@ -87,6 +83,10 @@ public class Player {
         damageTimer = 0;
 
         isHitboxShowOn = false;
+
+        isOutOfSpawn = false;
+
+        hasKey = false;
 
         this.hitbox = new Rectangle(getPlayerX(), getPlayerY(), getPlayerWidth(), getPlayerHeight());
 
@@ -150,63 +150,68 @@ public class Player {
     public void handlerInput() {
         //Walking
         //Down
-
         if (Gdx.input.isKeyPressed(Input.Keys.S) && !Gdx.input.isKeyPressed(Input.Keys.W)) {
-            isMovingDown = true;
             if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
                 //Animation Down
                 setCharacterWalkingAnimation(getCharacterDownAnimation());
-                if (!isTouchingDownWall()) {
+                if (isValidMove(0, -5)) {
                     setPlayerY(getPlayerY() - getPlayerSpeed());
                 }
             } else {
-                if (!isTouchingDownWall()) {
+                if (isValidMove(0, -5)) {
                     setPlayerY(getPlayerY() - (getPlayerSpeed() - 1));
                 }
+
             }
         }
         if (!Gdx.input.isKeyPressed(Input.Keys.S)) {
-            isMovingDown = false;
         }
         //Right
-
         if (Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
-            isMovingRight = true;
+
             //Animation Right
             setCharacterWalkingAnimation(getCharacterRightAnimation());
             if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
-                setPlayerX(getPlayerX() + getPlayerSpeed());
-
+                if (isValidMove(5, 0)) {
+                    setPlayerX(getPlayerX() + getPlayerSpeed());
+                }
             } else {
-                setPlayerX(getPlayerX() + (getPlayerSpeed() - 1));
-
+                if (isValidMove(5, 0)) {
+                    setPlayerX(getPlayerX() + (getPlayerSpeed() - 1));
+                }
 
             }
         }
         //Up
 
         if (Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
-            isMovingUp = true;
+
             if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
                 //Animation Up
                 setCharacterWalkingAnimation(getCharacterUpAnimation());
-                setPlayerY(getPlayerY() + getPlayerSpeed());
+                if (isValidMove(0, 5)) {
+                    setPlayerY(getPlayerY() + getPlayerSpeed());
+                }
             } else {
-                setPlayerY(getPlayerY() + (getPlayerSpeed() - 1));
+                if (isValidMove(0, 5)) {
+                    setPlayerY(getPlayerY() + (getPlayerSpeed() - 1));
+                }
             }
         }
         //Left
 
         if (Gdx.input.isKeyPressed(Input.Keys.A) && !Gdx.input.isKeyPressed(Input.Keys.D)) {
-            isMovingLeft = true;
+
             //Animation Left
             setCharacterWalkingAnimation(getCharacterLeftAnimation());
             if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
-                setPlayerX(getPlayerX() - getPlayerSpeed());
-
+                if (isValidMove(-5, 0)) {
+                    setPlayerX(getPlayerX() - getPlayerSpeed());
+                }
             } else {
-                setPlayerX(getPlayerX() - (getPlayerSpeed() - 1));
-
+                if (isValidMove(-5, 0)) {
+                    setPlayerX(getPlayerX() - (getPlayerSpeed() - 1));
+                }
 
             }
         }
@@ -217,11 +222,13 @@ public class Player {
             if (!Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
                 //Animation Down
                 setCharacterWalkingAnimation(getCharacterDownAnimation());
-                setPlayerY(getPlayerY() - getPlayerSpeed());
-
+                if (isValidMove(0, -5)) {
+                    setPlayerY(getPlayerY() - getPlayerSpeed());
+                }
             } else {
-                setPlayerY(getPlayerY() - (getPlayerSpeed() - 1));
-
+                if (isValidMove(0, -5)) {
+                    setPlayerY(getPlayerY() - (getPlayerSpeed() - 1));
+                }
 
             }
         }
@@ -231,11 +238,13 @@ public class Player {
             //Animation Right
             setCharacterWalkingAnimation(getCharacterRightAnimation());
             if (!Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-                setPlayerX(getPlayerX() + getPlayerSpeed());
-
+                if (isValidMove(5, 0)) {
+                    setPlayerX(getPlayerX() + getPlayerSpeed());
+                }
             } else {
-                setPlayerX(getPlayerX() + (getPlayerSpeed() - 1));
-
+                if (isValidMove(5, 0)) {
+                    setPlayerX(getPlayerX() + (getPlayerSpeed() - 1));
+                }
 
             }
         }
@@ -245,11 +254,13 @@ public class Player {
             if (!Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
                 //Animation Up
                 setCharacterWalkingAnimation(getCharacterUpAnimation());
-                setPlayerY(getPlayerY() + getPlayerSpeed());
-
+                if (isValidMove(0, 5)) {
+                    setPlayerY(getPlayerY() + getPlayerSpeed());
+                }
             } else {
-                setPlayerY(getPlayerY() + (getPlayerSpeed() - 1));
-
+                if (isValidMove(0, 5)) {
+                    setPlayerY(getPlayerY() + (getPlayerSpeed() - 1));
+                }
             }
 
         }
@@ -259,11 +270,13 @@ public class Player {
             //Animation Left
             setCharacterWalkingAnimation(getCharacterLeftAnimation());
             if (!Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
-                setPlayerX(getPlayerX() - getPlayerSpeed());
-
+                if (isValidMove(-5, 0)) {
+                    setPlayerX(getPlayerX() - getPlayerSpeed());
+                }
             } else {
-                setPlayerX(getPlayerX() - (getPlayerSpeed() - 1));
-
+                if (isValidMove(-5, 0)) {
+                    setPlayerX(getPlayerX() - (getPlayerSpeed() - 1));
+                }
 
             }
         }
@@ -298,6 +311,63 @@ public class Player {
                 isHitboxShowOn = false;
             }
         }
+
+    }
+
+    private boolean isValidMove(int x, int y) {
+        hitAWall = false;
+        for (int r = 0; r < MazeLoader.getMazeMap().length; r++) {
+            if (hitAWall) {
+                break;
+            }
+            for (int c = 0; c < MazeLoader.getMazeMap()[0].length; c++) {
+                if (MazeLoader.getMazeMapType()[r][c] == 1) {
+                    rectX[r][c] = c * 60;
+                    rectY[r][c] = r * 60;
+                    rectWidth[r][c] = 60;
+                    rectHeight[r][c] = 60;
+                    if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
+                        hitAWall = true;
+                        break;
+                    } else {
+                        hitAWall = false;
+                    }
+                }
+                if (MazeLoader.getMazeMapType()[r][c] == 2) {
+                    rectX[r][c] = c * 60;
+                    rectY[r][c] = r * 60;
+                    rectWidth[r][c] = 60;
+                    rectHeight[r][c] = 60;
+                    if (!GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
+                        isOutOfSpawn = true;
+                    }
+                    if (isOutOfSpawn) {
+                        if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
+                            hitAWall = true;
+                            break;
+                        } else {
+                            hitAWall = false;
+                        }
+                    }
+                }
+                if (MazeLoader.getMazeMapType()[r][c] == 3) {
+                    rectX[r][c] = c * 60;
+                    rectY[r][c] = r * 60;
+                    rectWidth[r][c] = 60;
+                    rectHeight[r][c] = 60;
+                    if (!hasKey) {
+                        if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
+                            hitAWall = true;
+                            break;
+                        } else {
+                            hitAWall = false;
+                        }
+                    }
+                }
+
+            }
+        }
+        return !hitAWall;
 
     }
 
@@ -401,37 +471,6 @@ public class Player {
         return playerSpeed;
     }
 
-    public boolean isTouchingUpWall() {
-        return touchingUpWall;
-    }
-
-    public boolean isTouchingRightWall() {
-        return touchingRightWall;
-    }
-
-    public boolean isTouchingDownWall() {
-        return touchingDownWall;
-    }
-
-    public boolean isTouchingLeftWall() {
-        return touchingLeftWall;
-    }
-
-    public void setTouchingUpWall(boolean touchingUpWall) {
-        this.touchingUpWall = touchingUpWall;
-    }
-
-    public void setTouchingRightWall(boolean touchingRightWall) {
-        this.touchingRightWall = touchingRightWall;
-    }
-
-    public void setTouchingDownWall(boolean touchingDownWall) {
-        this.touchingDownWall = touchingDownWall;
-    }
-
-    public void setTouchingLeftWall(boolean touchingLeftWall) {
-        this.touchingLeftWall = touchingLeftWall;
-    }
 
     public void setPlayerPrevX(int playerPrevX) {
         this.playerPrevX = playerPrevX;
@@ -445,21 +484,6 @@ public class Player {
         this.playerHeight = playerHeight;
     }
 
-    public void setMovingUp(boolean movingUp) {
-        isMovingUp = movingUp;
-    }
-
-    public void setMovingRight(boolean movingRight) {
-        isMovingRight = movingRight;
-    }
-
-    public void setMovingDown(boolean movingDown) {
-        isMovingDown = movingDown;
-    }
-
-    public void setMovingLeft(boolean movingLeft) {
-        isMovingLeft = movingLeft;
-    }
 
     public void setSprinting(boolean sprinting) {
         isSprinting = sprinting;
@@ -473,21 +497,6 @@ public class Player {
         return playerPrevX;
     }
 
-    public boolean isMovingUp() {
-        return isMovingUp;
-    }
-
-    public boolean isMovingRight() {
-        return isMovingRight;
-    }
-
-    public boolean isMovingDown() {
-        return isMovingDown;
-    }
-
-    public boolean isMovingLeft() {
-        return isMovingLeft;
-    }
 
     public boolean isSprinting() {
         return isSprinting;
@@ -548,5 +557,14 @@ public class Player {
 
     public boolean isHitboxShowOn() {
         return isHitboxShowOn;
+    }
+
+
+    public void setOutOfSpawn(boolean outOfSpawn) {
+        isOutOfSpawn = outOfSpawn;
+    }
+
+    public boolean isOutOfSpawn() {
+        return isOutOfSpawn;
     }
 }

@@ -2,20 +2,13 @@ package de.tum.cit.ase.maze;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.files.FileHandle;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.utils.Array;
 import games.spooky.gdx.nativefilechooser.NativeFileChooser;
 import games.spooky.gdx.nativefilechooser.NativeFileChooserCallback;
 import games.spooky.gdx.nativefilechooser.NativeFileChooserConfiguration;
-
-import java.util.HashMap;
-import java.util.Map;
 
 
 /**
@@ -52,7 +45,7 @@ public class MazeRunnerGame extends Game {
             @Override
             public void onFileChosen(FileHandle file) {
                 MazeLoader.loadMap(file.path());
-                goToGame(MazeLoader.getMazeMap());
+                goToGame(MazeLoader.getMazeMap(), MazeLoader.getMazeMap2());
             }
 
             @Override
@@ -99,9 +92,9 @@ public class MazeRunnerGame extends Game {
     /**
      * Switches to the game screen.
      */
-    public void goToGame(TextureRegion[][] mazeMap) {
+    public void goToGame(TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2) {
 
-        this.setScreen(new GameScreen(this, mazeMap, new Player(0,0,55,110,3, 3))); // Set the current screen to GameScreen
+        this.setScreen(new GameScreen(this, mazeMap,mazeMap2, new Player(0,0,55,110,3, 3))); // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;

@@ -29,6 +29,7 @@ public class MazeLoader {
     private static int[][] mazeMapType;
     // Map to store loaded maze data
     private static TextureRegion[][] mazeMap;
+    private static TextureRegion[][] mazeMap2;
 
     private static ShapeRenderer shapeRenderer;
 
@@ -76,6 +77,7 @@ public class MazeLoader {
         scanner.close();
 
         mazeMap = new TextureRegion[Collections.max(rows) + 1][Collections.max(cols) + 1];
+        mazeMap2 = new TextureRegion[Collections.max(rows) + 1][Collections.max(cols) + 1];
         mazeMapType = new int[Collections.max(rows) + 1][Collections.max(cols) + 1];
         Texture texture = new Texture(Gdx.files.internal("basictiles.png"));
         Texture texture1 = new Texture(Gdx.files.internal("mobs.png"));
@@ -84,7 +86,8 @@ public class MazeLoader {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 if (mazeMap[r][c] == null) {
                     mazeMap[r][c] = new TextureRegion(texture, 4 * 16, 16, 16, 16);
-                    mazeMapType[rows.get(r)][cols.get(c)] = 7;
+                    mazeMap2[r][c] = new TextureRegion(texture, 4 * 16, 16, 16, 16);
+                    mazeMapType[rows.get(r)][cols.get(c)] = 8;
                 }
             }
         }
@@ -96,16 +99,17 @@ public class MazeLoader {
                     mazeMapType[rows.get(i)][cols.get(i)] = 1;
                     break;
                 case 1:
-                    mazeMap[rows.get(i)][cols.get(i)] = new TextureRegion(texture, 0, 6 * 16, 16, 16);
+                    mazeMap[rows.get(i)][cols.get(i)] = new TextureRegion(texture, 0, 11 * 16, 16, 16);
                     mazeMapType[rows.get(i)][cols.get(i)] = 2;
                     break;
                 case 2:
-                    mazeMap[rows.get(i)][cols.get(i)] = new TextureRegion(texture, 0, 11 * 16, 16, 16);
+                    mazeMap[rows.get(i)][cols.get(i)] = new TextureRegion(texture, 0, 6 * 16, 16, 16);
                     mazeMapType[rows.get(i)][cols.get(i)] = 3;
                     break;
                 case 3:
                     mazeMap[rows.get(i)][cols.get(i)] = new TextureRegion(texture, 7 * 16, 3 * 16, 16, 16);
                     mazeMapType[rows.get(i)][cols.get(i)] = 4;
+                    mazeMap2[rows.get(i)][cols.get(i)] = new TextureRegion(texture, 4 * 16, 16, 16, 16);
                     break;
                 case 4:
                     mazeMap[rows.get(i)][cols.get(i)] = new TextureRegion(texture1, 10 * 16, 0, 16, 16);
@@ -131,5 +135,8 @@ public class MazeLoader {
         return mazeMapType;
     }
 
+    public static TextureRegion[][] getMazeMap2() {
+        return mazeMap2;
+    }
 }
 

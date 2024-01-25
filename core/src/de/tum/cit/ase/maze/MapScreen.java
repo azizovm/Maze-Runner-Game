@@ -1,7 +1,6 @@
 package de.tum.cit.ase.maze;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -12,7 +11,6 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -57,7 +55,7 @@ public class MapScreen implements Screen {
             public void clicked(InputEvent event, float x, float y) {
                 MazeLoader.loadMazeData(1);
                 mazeMap = MazeLoader.getMazeMap();
-                game.goToGame(mazeMap);
+                game.goToGame(mazeMap, MazeLoader.getMazeMap2());
             }
         });
 
@@ -69,7 +67,7 @@ public class MapScreen implements Screen {
             public void clicked(InputEvent event, float x, float y) {
                 MazeLoader.loadMazeData(2);
                 mazeMap = MazeLoader.getMazeMap();
-                game.goToGame(mazeMap);
+                game.goToGame(mazeMap, MazeLoader.getMazeMap2());
             }
         });
 
@@ -81,7 +79,7 @@ public class MapScreen implements Screen {
             public void clicked(InputEvent event, float x, float y) {
                 MazeLoader.loadMazeData(3);
                 mazeMap = MazeLoader.getMazeMap();
-                game.goToGame(mazeMap);
+                game.goToGame(mazeMap, MazeLoader.getMazeMap2());
             }
         });
 
@@ -93,7 +91,7 @@ public class MapScreen implements Screen {
             public void clicked(InputEvent event, float x, float y) {
                 MazeLoader.loadMazeData(4);
                 mazeMap = MazeLoader.getMazeMap();
-                game.goToGame(mazeMap);
+                game.goToGame(mazeMap, MazeLoader.getMazeMap2());
             }
         });
 
@@ -105,7 +103,7 @@ public class MapScreen implements Screen {
             public void clicked(InputEvent event, float x, float y) {
                 MazeLoader.loadMazeData(5);
                 mazeMap = MazeLoader.getMazeMap();
-                game.goToGame(mazeMap);
+                game.goToGame(mazeMap, MazeLoader.getMazeMap2());
             }
         });
 
