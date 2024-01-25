@@ -24,6 +24,11 @@ public class Player {
     private int playerHealth;
     private int playerSpeed;
 
+    private int playerHitboxX;
+    private int playerHitboxY;
+    private int playerHitboxWidth;
+    private int playerHitboxHeight;
+
     private boolean touchingUpWall;
     private boolean touchingRightWall;
     private boolean touchingDownWall;
@@ -58,6 +63,11 @@ public class Player {
         this.playerHeight = playerHeight;
         this.playerHealth = playerHealth;
         this.playerSpeed = playerSpeed;
+
+        playerHitboxX =  playerX +  playerWidth / 10;
+        playerHitboxY =playerY + playerHeight / 5;
+        playerHitboxWidth = playerWidth - playerWidth / 5;
+        playerHitboxHeight = playerHeight / 3;
 
         touchingUpWall = false;
         touchingRightWall = false;
@@ -485,5 +495,37 @@ public class Player {
 
     public int getDamageTimer() {
         return damageTimer;
+    }
+
+    public int getPlayerHitboxX() {
+        return playerHitboxX;
+    }
+
+    public int getPlayerHitboxY() {
+        return playerHitboxY;
+    }
+
+    public int getPlayerHitboxWidth() {
+        return playerHitboxWidth;
+    }
+
+    public int getPlayerHitboxHeight() {
+        return playerHitboxHeight;
+    }
+
+    public void setPlayerHitboxX(int playerHitboxX) {
+        this.playerHitboxX = playerHitboxX;
+    }
+
+    public void setPlayerHitboxY(int playerHitboxY) {
+        this.playerHitboxY = playerHitboxY;
+    }
+
+    public void setPlayerHitboxWidth(int playerHitboxWidth) {
+        this.playerHitboxWidth = playerHitboxWidth;
+    }
+
+    public void setPlayerHitboxHeight(int playerHitboxHeight) {
+        this.playerHitboxHeight = playerHitboxHeight;
     }
 }
