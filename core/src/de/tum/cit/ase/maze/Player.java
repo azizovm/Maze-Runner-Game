@@ -175,13 +175,9 @@ public class Player {
             //Only one animation and diagonal movement
             if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
                 setCharacterAnimation(getCharacterUpAnimation());
-                if (isValidMove(0, playerSpeed) && !entryOpenUp) {
-                    setPlayerY(getPlayerY() + getPlayerSpeed());
-                }
+                if (isValidMove(0, playerSpeed) && !entryOpenUp) setPlayerY(getPlayerY() + getPlayerSpeed());
             } else {
-                if (isValidMove(0, playerSpeed) && !entryOpenUp) {
-                    setPlayerY(getPlayerY() + (getPlayerSpeed() - 1));
-                }
+                if (isValidMove(0, playerSpeed) && !entryOpenUp) setPlayerY(getPlayerY() + (getPlayerSpeed() - 1));
             }
 
         }
@@ -191,14 +187,9 @@ public class Player {
             //Only one animation and diagonal movement
             setCharacterAnimation(getCharacterRightAnimation());
             if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
-                if (isValidMove(playerSpeed, 0) && !entryOpenRight) {
-                    setPlayerX(getPlayerX() + getPlayerSpeed());
-                }
+                if (isValidMove(playerSpeed, 0) && !entryOpenRight) setPlayerX(getPlayerX() + getPlayerSpeed());
             } else {
-                if (isValidMove(playerSpeed, 0) && !entryOpenRight) {
-                    setPlayerX(getPlayerX() + (getPlayerSpeed() - 1));
-                }
-
+                if (isValidMove(playerSpeed, 0) && !entryOpenRight) setPlayerX(getPlayerX() + (getPlayerSpeed() - 1));
             }
 
         }
@@ -208,14 +199,9 @@ public class Player {
             //Only one animation and diagonal movement
             if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
                 setCharacterAnimation(getCharacterDownAnimation());
-                if (isValidMove(0, -playerSpeed) && !entryOpenDown) {
-                    setPlayerY(getPlayerY() - getPlayerSpeed());
-                }
+                if (isValidMove(0, -playerSpeed) && !entryOpenDown) setPlayerY(getPlayerY() - getPlayerSpeed());
             } else {
-                if (isValidMove(0, -playerSpeed) && !entryOpenDown) {
-                    setPlayerY(getPlayerY() - (getPlayerSpeed() - 1));
-                }
-
+                if (isValidMove(0, -playerSpeed) && !entryOpenDown) setPlayerY(getPlayerY() - (getPlayerSpeed() - 1));
             }
 
         }
@@ -225,14 +211,9 @@ public class Player {
             //Only one animation and diagonal movement
             setCharacterAnimation(getCharacterLeftAnimation());
             if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
-                if (isValidMove(-playerSpeed, 0) && !entryOpenLeft) {
-                    setPlayerX(getPlayerX() - getPlayerSpeed());
-                }
+                if (isValidMove(-playerSpeed, 0) && !entryOpenLeft) setPlayerX(getPlayerX() - getPlayerSpeed());
             } else {
-                if (isValidMove(-playerSpeed, 0) && !entryOpenLeft) {
-                    setPlayerX(getPlayerX() - (getPlayerSpeed() - 1));
-                }
-
+                if (isValidMove(-playerSpeed, 0) && !entryOpenLeft) setPlayerX(getPlayerX() - (getPlayerSpeed() - 1));
             }
 
         }
@@ -252,9 +233,7 @@ public class Player {
         }
 
         //Show hitbox
-        if (Gdx.input.isKeyJustPressed(Input.Keys.H)) {
-            hitboxVisible = !hitboxVisible;
-        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.H)) hitboxVisible = !hitboxVisible;
     }
 
     private boolean isValidMove(int x, int y) {
@@ -279,15 +258,11 @@ public class Player {
                 if (MazeLoader.getMazeMapType()[r][c] == 2) {
                     if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
                         // Don't walk out of maze
-                        if (r == 0) {
-                            entryOpenUp = true;
-                        } else if (r == MazeLoader.getMazeMap().length) {
-                            entryOpenDown = true;
-                        } else if (c == 0) {
-                            entryOpenLeft = true;
-                        } else if (c == MazeLoader.getMazeMap()[0].length) {
-                            entryOpenRight = true;
-                        }
+                        if (r == 0) entryOpenUp = true;
+                        else if (r == MazeLoader.getMazeMap().length) entryOpenDown = true;
+                        else if (c == 0) entryOpenLeft = true;
+                        else if (c == MazeLoader.getMazeMap()[0].length) entryOpenRight = true;
+
                     } else {
                         //Entry becomes solid after leaving
                         outOfEntry = true;

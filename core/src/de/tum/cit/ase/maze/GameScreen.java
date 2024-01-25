@@ -13,53 +13,51 @@ import java.awt.*;
 
 public class GameScreen implements Screen {
 
+    //Other classes
     private final MazeRunnerGame game;
     private final Player player;
 
-    private ShapeRenderer shapeRenderer;
+    //Maze objects
+    private final TextureRegion[][] mazeMap;
+    private final TextureRegion[][] mazeMap2;
+
+    //Graphic
+    private final ShapeRenderer shapeRenderer;
     private final OrthographicCamera camera;
 
-    private TextureRegion[][] mazeMap;
-    private TextureRegion[][] mazeMap2;
+    //Render time
+    private float sinusInput;
 
-    private float sinusInput = 0f;
-
+    //New spawned in game
     private boolean spawn;
 
-    /**
-     * Constructor for GameScreen. Sets up the camera and font.
-     *
-     * @param game The main game class, used to access global resources and methods.
-     */
+    //Constructor
     public GameScreen(MazeRunnerGame game, TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2, Player player) {
+
         this.game = game;
+        this.player = player;
         this.mazeMap = mazeMap;
         this.mazeMap2 = mazeMap2;
-        this.player = player;
 
         shapeRenderer = new ShapeRenderer();
-
         // Create and configure the camera for the game view
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
         camera.zoom = 1.0f;
 
-        // Get the font from the game's skin
-
-        this.spawn = true;
+        spawn = true;
 
         player.loadCharacterAnimation();
     }
 
-
-    // Screen interface methods with necessary functionality
+    //Screen interface methods with necessary functionality
     @Override
     public void render(float delta) {
-        // Check for escape key press to go back to the menu
+
+        //Check for escape key press to go back to the menu
         player.handlerInput();
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.goToMenu();
-        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) game.goToMenu();
+
 
         camera.position.x = player.getPlayerX();
         camera.position.y = player.getPlayerY();
