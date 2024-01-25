@@ -102,6 +102,12 @@ public class GameScreen implements Screen {
             );
         }
 
+        //Player Key-Status
+        if (player.isHasKey()) {
+            game.getSpriteBatch().draw(player.getCharacterKeyStatusAnimation().getKeyFrame(sinusInput, true),
+                    player.getPlayerX() + 100 * player.getPlayerHealth() - 750, player.getPlayerY() + 300, 100, 100);
+        }
+
         game.getSpriteBatch().end(); // Important to call this after drawing everything
 
         // Render the hitbox Player
@@ -200,10 +206,10 @@ public class GameScreen implements Screen {
             for (int r = 0; r < mazeMap.length; r++) {
                 for (int c = 0; c < mazeMap[0].length; c++) {
                     if (MazeLoader.getMazeMapType()[r][c] == 3) {
-                        float rectX = c * 60;
-                        float rectY = r * 60;
-                        float rectWidth = 60;
-                        float rectHeight = 60;
+                        float rectX = c * 60 + 10;
+                        float rectY = r * 60 + 10;
+                        float rectWidth = 40;
+                        float rectHeight = 40;
                         shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
 
                     }
@@ -214,10 +220,10 @@ public class GameScreen implements Screen {
             for (int r = 0; r < mazeMap.length; r++) {
                 for (int c = 0; c < mazeMap[0].length; c++) {
                     if (MazeLoader.getMazeMapType()[r][c] == 3) {
-                        float rectX = c * 60;
-                        float rectY = r * 60;
-                        float rectWidth = 60;
-                        float rectHeight = 60;
+                        float rectX = c * 60 + 10;
+                        float rectY = r * 60 + 10;
+                        float rectWidth = 40;
+                        float rectHeight = 40;
                         Rectangle rect = new Rectangle((int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight);
 
                     }
@@ -314,31 +320,39 @@ public class GameScreen implements Screen {
         }
 
         // Render the hitbox Key
-        if (player.isHitboxShowOn()) {
-            shapeRenderer.setProjectionMatrix(camera.combined);
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            shapeRenderer.setColor(Color.CYAN);
-            for (int r = 0; r < mazeMap.length; r++) {
-                for (int c = 0; c < mazeMap[0].length; c++) {
-                    if (MazeLoader.getMazeMapType()[r][c] == 6) {
-                        float rectX = c * 60 + 10;
-                        float rectY = r * 60 + 10;
-                        float rectWidth = 40;
-                        float rectHeight = 40;
-                        shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+        if (!player.isHasKey()) {
+            if (player.isHitboxShowOn()) {
+                shapeRenderer.setProjectionMatrix(camera.combined);
+                shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+                shapeRenderer.setColor(Color.CYAN);
+                for (int r = 0; r < mazeMap.length; r++) {
+                    for (int c = 0; c < mazeMap[0].length; c++) {
+                        if (MazeLoader.getMazeMapType()[r][c] == 6) {
+                            float rectX = c * 60 + 10;
+                            float rectY = r * 60 + 10;
+                            float rectWidth = 40;
+                            float rectHeight = 40;
+                            shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+                            if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
+                                player.setHasKey(true);
+                            }
+                        }
                     }
                 }
-            }
-            shapeRenderer.end();
-        } else {
-            for (int r = 0; r < mazeMap.length; r++) {
-                for (int c = 0; c < mazeMap[0].length; c++) {
-                    if (MazeLoader.getMazeMapType()[r][c] == 6) {
-                        float rectX = c * 60 + 10;
-                        float rectY = r * 60 + 10;
-                        float rectWidth = 40;
-                        float rectHeight = 40;
-                        Rectangle rect = new Rectangle((int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight);
+                shapeRenderer.end();
+            } else {
+                for (int r = 0; r < mazeMap.length; r++) {
+                    for (int c = 0; c < mazeMap[0].length; c++) {
+                        if (MazeLoader.getMazeMapType()[r][c] == 6) {
+                            float rectX = c * 60 + 10;
+                            float rectY = r * 60 + 10;
+                            float rectWidth = 40;
+                            float rectHeight = 40;
+                            Rectangle rect = new Rectangle((int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight);
+                            if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
+                                player.setHasKey(true);
+                            }
+                        }
                     }
                 }
             }
@@ -357,8 +371,12 @@ public class GameScreen implements Screen {
     private void drawMazeElements() {
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
-                game.getSpriteBatch().draw(mazeMap2[r][c], c * 60, r * 60, 60, 60);
-                game.getSpriteBatch().draw(mazeMap[r][c], c * 60, r * 60, 60, 60);
+                if (player.isHasKey() && MazeLoader.getMazeMapType()[r][c] == 6) {
+                    game.getSpriteBatch().draw(mazeMap2[r][c], c * 60, r * 60, 60, 60);
+                } else {
+                    game.getSpriteBatch().draw(mazeMap2[r][c], c * 60, r * 60, 60, 60);
+                    game.getSpriteBatch().draw(mazeMap[r][c], c * 60, r * 60, 60, 60);
+                }
             }
         }
     }

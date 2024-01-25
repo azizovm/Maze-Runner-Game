@@ -60,6 +60,7 @@ public class Player {
     private Animation<TextureRegion> characterLeftAnimation;
 
     private Animation<TextureRegion> characterHealthAnimation;
+    private Animation<TextureRegion> characterKeyStatusAnimation;
 
     public Player(int playerX, int playerY, int playerWidth, int playerHeight, int playerHealth, int playerSpeed) {
 
@@ -95,6 +96,7 @@ public class Player {
     void loadCharacterAnimation() {
         Texture walkSheet = new Texture(Gdx.files.internal("character.png"));
         Texture walkSheet2 = new Texture(Gdx.files.internal("objects.png"));
+        Texture walkSheet3 = new Texture(Gdx.files.internal("basictiles.png"));
 
         int frameWidth = 16;
         int frameHeight = 32;
@@ -109,6 +111,7 @@ public class Player {
         Array<TextureRegion> walkFramesLeft = new Array<>(TextureRegion.class);
 
         Array<TextureRegion> healthFrames = new Array<>(TextureRegion.class);
+        Array<TextureRegion> keyStatusFrames = new Array<>(TextureRegion.class);
 
         // Add frames for moving
         for (int col = 0; col < 1; col++) {
@@ -136,6 +139,8 @@ public class Player {
         }
         // Add frames for Health
         healthFrames.add(new TextureRegion(walkSheet2, 64, 0, frameWidth, 16));
+        // Add frames for KeyStatus
+        keyStatusFrames.add(new TextureRegion(walkSheet3, 48, 8 * 16, 16, 16));
 
         characterStandingAnimation = new Animation<>(0.1f, standingFrames);
         characterWalkingAnimation = new Animation<>(0.1f, walkFrames);
@@ -145,6 +150,7 @@ public class Player {
         characterLeftAnimation = new Animation<>(0.1f, walkFramesLeft);
 
         characterHealthAnimation = new Animation<>(0.1f, healthFrames);
+        characterKeyStatusAnimation = new Animation<>(0.1f, keyStatusFrames);
     }
 
     public void handlerInput() {
@@ -566,5 +572,57 @@ public class Player {
 
     public boolean isOutOfSpawn() {
         return isOutOfSpawn;
+    }
+
+    public void setHitAWall(boolean hitAWall) {
+        this.hitAWall = hitAWall;
+    }
+
+    public void setHasKey(boolean hasKey) {
+        this.hasKey = hasKey;
+    }
+
+    public void setRectX(int[][] rectX) {
+        this.rectX = rectX;
+    }
+
+    public void setRectY(int[][] rectY) {
+        this.rectY = rectY;
+    }
+
+    public void setRectWidth(int[][] rectWidth) {
+        this.rectWidth = rectWidth;
+    }
+
+    public void setRectHeight(int[][] rectHeight) {
+        this.rectHeight = rectHeight;
+    }
+
+    public boolean isHitAWall() {
+        return hitAWall;
+    }
+
+    public boolean isHasKey() {
+        return hasKey;
+    }
+
+    public int[][] getRectX() {
+        return rectX;
+    }
+
+    public int[][] getRectY() {
+        return rectY;
+    }
+
+    public int[][] getRectWidth() {
+        return rectWidth;
+    }
+
+    public int[][] getRectHeight() {
+        return rectHeight;
+    }
+
+    public Animation<TextureRegion> getCharacterKeyStatusAnimation() {
+        return characterKeyStatusAnimation;
     }
 }
