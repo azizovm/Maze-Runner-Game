@@ -458,12 +458,12 @@ public class Player {
         return rectHeight;
     }
 
-    public Animation<TextureRegion> getCharacterStandingAnimation() {
-        return characterStandingAnimation;
-    }
-
     public Animation<TextureRegion> getCharacterAnimation() {
         return characterAnimation;
+    }
+
+    public Animation<TextureRegion> getCharacterStandingAnimation() {
+        return characterStandingAnimation;
     }
 
     public Animation<TextureRegion> getCharacterDownAnimation() {
@@ -578,12 +578,12 @@ public class Player {
         this.rectHeight = rectHeight;
     }
 
-    public void setCharacterStandingAnimation(Animation<TextureRegion> characterStandingAnimation) {
-        this.characterStandingAnimation = characterStandingAnimation;
-    }
-
     public void setCharacterAnimation(Animation<TextureRegion> characterAnimation) {
         this.characterAnimation = characterAnimation;
+    }
+
+    public void setCharacterStandingAnimation(Animation<TextureRegion> characterStandingAnimation) {
+        this.characterStandingAnimation = characterStandingAnimation;
     }
 
     public void setCharacterDownAnimation(Animation<TextureRegion> characterDownAnimation) {
@@ -608,57 +608,5 @@ public class Player {
 
     public void setCharacterKeyStatusAnimation(Animation<TextureRegion> characterKeyStatusAnimation) {
         this.characterKeyStatusAnimation = characterKeyStatusAnimation;
-    }
-
-    public void setHitAWall(boolean hitAWall) {
-        this.hitAWall = hitAWall;
-    }
-
-    public void setHasKey(boolean hasKey) {
-        this.hasKey = hasKey;
-    }
-
-    public void setRectX(int[][] rectX) {
-        this.rectX = rectX;
-    }
-
-    public void setRectY(int[][] rectY) {
-        this.rectY = rectY;
-    }
-
-    public void setRectWidth(int[][] rectWidth) {
-        this.rectWidth = rectWidth;
-    }
-
-    public void setRectHeight(int[][] rectHeight) {
-        this.rectHeight = rectHeight;
-    }
-
-    public boolean isHitAWall() {
-        return hitAWall;
-    }
-
-    public boolean isHasKey() {
-        return hasKey;
-    }
-
-    public int[][] getRectX() {
-        return rectX;
-    }
-
-    public int[][] getRectY() {
-        return rectY;
-    }
-
-    public int[][] getRectWidth() {
-        return rectWidth;
-    }
-
-    public int[][] getRectHeight() {
-        return rectHeight;
-    }
-
-    public Animation<TextureRegion> getCharacterKeyStatusAnimation() {
-        return characterKeyStatusAnimation;
     }
 }
