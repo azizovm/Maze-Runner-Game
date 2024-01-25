@@ -11,6 +11,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
 
+import java.awt.*;
+
 /**
  * The GameScreen class is responsible for rendering the gameplay screen.
  * It handles the game logic and rendering of the game elements.
@@ -27,6 +29,8 @@ public class GameScreen implements Screen {
     private final BitmapFont font;
 
     private float sinusInput = 0f;
+
+    private boolean spawn;
 
     /**
      * Constructor for GameScreen. Sets up the camera and font.
@@ -47,6 +51,7 @@ public class GameScreen implements Screen {
 
         // Get the font from the game's skin
         font = game.getSkin().getFont("font");
+        this.spawn = true;
 
         player.loadCharacterAnimation();
     }
@@ -80,10 +85,19 @@ public class GameScreen implements Screen {
 
         drawMazeElements();
 
+        //Player
         game.getSpriteBatch().draw(
                 player.getCharacterWalkingAnimation().getKeyFrame(sinusInput, true),
                 player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight()
         );
+
+        //Player Health
+        for (int i = 0; i < player.getPlayerHealth(); i++) {
+            game.getSpriteBatch().draw(
+                    player.getCharacterHealthAnimation().getKeyFrame(sinusInput, true),
+                    i * 100, 100, 100, 100
+            );
+        }
 
         game.getSpriteBatch().end(); // Important to call this after drawing everything
 
@@ -109,39 +123,13 @@ public class GameScreen implements Screen {
                     float rectHeight = 60;
                     shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
 
-                    if (areRectanglesOverlapping(
-                            player.getPlayerX() + (float) player.getPlayerWidth() / 10,
-                            player.getPlayerY() + (float) player.getPlayerHeight() / 5,
-                            player.getPlayerWidth() - (float) player.getPlayerWidth() / 5,
-                            (float) player.getPlayerHeight() / 3,
-                            rectX, rectY, rectWidth, rectHeight)) {
-
-                        // Determine the relative position of the wall to the player
-                        float playerCenterX = player.getPlayerX() + player.getPlayerWidth() / 2;
-                        float playerCenterY = player.getPlayerY() + player.getPlayerHeight() / 2;
-
-                        float wallCenterX = rectX + rectWidth / 2;
-                        float wallCenterY = rectY + rectHeight / 2;
-
-                        float deltaX = playerCenterX - wallCenterX;
-                        float deltaY = playerCenterY - wallCenterY;
-
-                        // Check the relative position
-                        if (Math.abs(deltaX) > Math.abs(deltaY)) {
-                            if (deltaX > 0) {
-                                System.out.println("Player collided with a wall on the left!");
-                            } else {
-                                System.out.println("Player collided with a wall on the right!");
-                            }
+                    if (player.isMovingDown()) {
+                        if (isPlayerTouchingWall(player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight(), (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight)) {
+                            player.setTouchingDownWall(true);
                         } else {
-                            if (deltaY > 0) {
-                                System.out.println("Player collided with a wall below!");
-                            } else {
-                                System.out.println("Player collided with a wall above!");
-                            }
+                            player.setTouchingDownWall(false);
                         }
                     }
-
                 }
             }
         }
@@ -159,7 +147,11 @@ public class GameScreen implements Screen {
                     float rectWidth = 60;
                     float rectHeight = 60;
                     shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
-
+                    if (spawn) {
+                        player.setPlayerX((int) rectX);
+                        player.setPlayerY((int) rectY - 10);
+                        spawn = false;
+                    }
                 }
             }
         }
@@ -238,7 +230,6 @@ public class GameScreen implements Screen {
     }
 
     private void drawMazeElements() {
-
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 game.getSpriteBatch().draw(mazeMap[r][c], c * 60, r * 60, 60, 60);
@@ -246,12 +237,8 @@ public class GameScreen implements Screen {
         }
     }
 
-    private boolean areRectanglesOverlapping(float rect1X, float rect1Y, float rect1Width, float rect1Height,
-                                             float rect2X, float rect2Y, float rect2Width, float rect2Height) {
-        return rect1X < rect2X + rect2Width &&
-                rect1X + rect1Width > rect2X &&
-                rect1Y < rect2Y + rect2Height &&
-                rect1Y + rect1Height > rect2Y;
+    private boolean isPlayerTouchingWall(int pX, int pY, int pW, int pH, int wX, int wY, int wW, int wH) {
+        return pX < wX + wW && pY < wY + wH && pX + pW > wX && pY + pH > wY;
     }
 
     @Override

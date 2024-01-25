@@ -101,7 +101,7 @@ public class MazeRunnerGame extends Game {
      */
     public void goToGame(TextureRegion[][] mazeMap) {
 
-        this.setScreen(new GameScreen(this, mazeMap, new Player(50,50,55,110,3, 3))); // Set the current screen to GameScreen
+        this.setScreen(new GameScreen(this, mazeMap, new Player(0,0,55,110,3, 3))); // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
