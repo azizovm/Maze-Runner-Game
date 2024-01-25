@@ -18,6 +18,7 @@ public class Player {
 
     private int playerX;
     private int playerY;
+    private int playerPrevX;
     private int playerWidth;
     private int playerHeight;
     private int playerHealth;

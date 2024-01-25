@@ -42,6 +42,7 @@ public class MazeRunnerGame extends Game {
      */
     public MazeRunnerGame(NativeFileChooser fileChooser) {
         super();
+        this.fileChooser= fileChooser;
     }
 
     public void showFileChooser() {
