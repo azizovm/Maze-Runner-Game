@@ -28,7 +28,6 @@ public class GameScreen implements Screen {
     private final OrthographicCamera camera;
     private TextureRegion[][] mazeMap;
     private TextureRegion[][] mazeMap2;
-    private final BitmapFont font;
 
     private float sinusInput = 0f;
 
@@ -53,7 +52,7 @@ public class GameScreen implements Screen {
         camera.zoom = 1.0f;
 
         // Get the font from the game's skin
-        font = game.getSkin().getFont("font");
+
         this.spawn = true;
 
         player.loadCharacterAnimation();
@@ -78,8 +77,6 @@ public class GameScreen implements Screen {
 
         // Move text in a circular path to have an example of a moving object
         sinusInput += delta;
-        float textX = (float) (camera.position.x + Math.sin(sinusInput) * 100);
-        float textY = (float) (camera.position.y + Math.cos(sinusInput) * 100);
 
         // Set up and begin drawing with the sprite batch
         camera.update();
@@ -90,7 +87,7 @@ public class GameScreen implements Screen {
 
         //Player
         game.getSpriteBatch().draw(
-                player.getCharacterWalkingAnimation().getKeyFrame(sinusInput, true),
+                player.getCharacterStandingAnimation().getKeyFrame(sinusInput, true),
                 player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight()
         );
 
@@ -111,7 +108,7 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().end(); // Important to call this after drawing everything
 
         // Render the hitbox Player
-        if (player.isHitboxShowOn()) {
+        if (player.isHitboxVisible()) {
             shapeRenderer.setColor(Color.RED);
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
@@ -119,13 +116,11 @@ public class GameScreen implements Screen {
                     player.getPlayerX() + (float) player.getPlayerWidth() / 10, player.getPlayerY() + (float) player.getPlayerHeight() / 5, player.getPlayerWidth() - (float) player.getPlayerWidth() / 5, (float) player.getPlayerHeight() / 3
             );
             shapeRenderer.end();
-        } else {
-
         }
 
 
         // Render the hitbox Wall
-        if (player.isHitboxShowOn()) {
+        if (player.isHitboxVisible()) {
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             shapeRenderer.setColor(Color.BLUE);
@@ -157,7 +152,7 @@ public class GameScreen implements Screen {
 
 
         // Render the hitbox Entry
-        if (player.isHitboxShowOn()) {
+        if (player.isHitboxVisible()) {
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             shapeRenderer.setColor(Color.YELLOW);
@@ -199,7 +194,7 @@ public class GameScreen implements Screen {
 
 
         // Render the hitbox Exit
-        if (player.isHitboxShowOn()) {
+        if (player.isHitboxVisible()) {
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             shapeRenderer.setColor(Color.GREEN);
@@ -233,7 +228,7 @@ public class GameScreen implements Screen {
 
 
         // Render the hitbox Trap
-        if (player.isHitboxShowOn()) {
+        if (player.isHitboxVisible()) {
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             shapeRenderer.setColor(Color.PINK);
@@ -277,7 +272,7 @@ public class GameScreen implements Screen {
 
 
         // Render the hitbox Enemy
-        if (player.isHitboxShowOn()) {
+        if (player.isHitboxVisible()) {
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             shapeRenderer.setColor(Color.PURPLE);
@@ -321,7 +316,7 @@ public class GameScreen implements Screen {
 
         // Render the hitbox Key
         if (!player.isHasKey()) {
-            if (player.isHitboxShowOn()) {
+            if (player.isHitboxVisible()) {
                 shapeRenderer.setProjectionMatrix(camera.combined);
                 shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
                 shapeRenderer.setColor(Color.CYAN);
