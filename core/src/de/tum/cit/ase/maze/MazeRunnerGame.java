@@ -28,7 +28,7 @@ public class MazeRunnerGame extends Game {
     private GameScreen gameScreen;
 
     // Sprite Batch for rendering
-    private SpriteBatch spriteBatch;
+    private static SpriteBatch spriteBatch;
 
     // UI Skin
     private Skin skin;
@@ -130,7 +130,7 @@ public class MazeRunnerGame extends Game {
     }
 
 
-    public SpriteBatch getSpriteBatch() {
+    public static SpriteBatch getSpriteBatch() {
         return spriteBatch;
     }
 }

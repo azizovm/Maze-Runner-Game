@@ -61,9 +61,11 @@ public class GameScreen implements Screen {
             game.goToMenu();
         }
 
+        camera.position.x = player.getPlayerX();
+        camera.position.y = player.getPlayerY();
 
         ScreenUtils.clear(0, 0, 0, 1); // Clear the screen
-
+        MazeRunnerGame.getSpriteBatch().setProjectionMatrix(camera.combined);
         camera.update(); // Update the camera
 
         // Move text in a circular path to have an example of a moving object
@@ -72,6 +74,7 @@ public class GameScreen implements Screen {
         float textY = (float) (camera.position.y + Math.cos(sinusInput) * 100);
 
         // Set up and begin drawing with the sprite batch
+        camera.update();
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
         game.getSpriteBatch().begin(); // Important to call this before drawing anything
 

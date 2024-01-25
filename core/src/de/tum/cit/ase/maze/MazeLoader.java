@@ -79,6 +79,16 @@ public class MazeLoader {
         mazeMapType = new int[Collections.max(rows) + 1][Collections.max(cols) + 1];
         Texture texture = new Texture(Gdx.files.internal("basictiles.png"));
         Texture texture1 = new Texture(Gdx.files.internal("mobs.png"));
+
+        for (int r = 0; r < mazeMap.length; r++) {
+            for (int c = 0; c < mazeMap[0].length; c++) {
+                if (mazeMap[r][c] == null) {
+                    mazeMap[r][c] = new TextureRegion(texture, 4 * 16, 16, 16, 16);
+                    mazeMapType[rows.get(r)][cols.get(c)] = 7;
+                }
+            }
+        }
+
         for (int i = 0; i < types.size(); i++) {
             switch (types.get(i)) {
                 case 0:
@@ -110,14 +120,7 @@ public class MazeLoader {
                     mazeMapType[rows.get(i)][cols.get(i)] = 7;
             }
         }
-        for (int r = 0; r < mazeMap.length; r++) {
-            for (int c = 0; c < mazeMap[0].length; c++) {
-                if (mazeMap[r][c] == null) {
-                    mazeMap[r][c] = new TextureRegion(texture, 4 * 16, 1 * 16, 16, 16);
-                    mazeMapType[rows.get(r)][cols.get(c)] = 7;
-                }
-            }
-        }
+
     }
 
     public static TextureRegion[][] getMazeMap() {
