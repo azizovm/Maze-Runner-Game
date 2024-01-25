@@ -95,7 +95,7 @@ public class GameScreen implements Screen {
         for (int i = 0; i < player.getPlayerHealth(); i++) {
             game.getSpriteBatch().draw(
                     player.getCharacterHealthAnimation().getKeyFrame(sinusInput, true),
-                    i * 100, 100, 100, 100
+                    player.getPlayerX() + i * 100 - 750, player.getPlayerY() +300, 100, 100
             );
         }
 
