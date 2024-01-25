@@ -34,6 +34,9 @@ public class Player {
     private boolean isMovingDown;
     private boolean isMovingLeft;
 
+    private boolean canTakeDamage;
+    private int damageTimer;
+
     private boolean isSprinting;
 
     Rectangle hitbox;
@@ -67,6 +70,9 @@ public class Player {
         isMovingUp = false;
 
         isSprinting = false;
+
+        canTakeDamage = true;
+        damageTimer = 0;
 
         this.hitbox = new Rectangle(getPlayerX(), getPlayerY(), getPlayerWidth(), getPlayerHeight());
 
@@ -462,5 +468,22 @@ public class Player {
 
     public boolean isSprinting() {
         return isSprinting;
+    }
+
+    public void setCanTakeDamage(boolean canTakeDamage) {
+
+        this.canTakeDamage = canTakeDamage;
+    }
+
+    public boolean isCanTakeDamage() {
+        return canTakeDamage;
+    }
+
+    public void setDamageTimer(int damageTimer) {
+        this.damageTimer = damageTimer;
+    }
+
+    public int getDamageTimer() {
+        return damageTimer;
     }
 }

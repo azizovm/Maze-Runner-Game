@@ -95,7 +95,7 @@ public class GameScreen implements Screen {
         for (int i = 0; i < player.getPlayerHealth(); i++) {
             game.getSpriteBatch().draw(
                     player.getCharacterHealthAnimation().getKeyFrame(sinusInput, true),
-                    player.getPlayerX() + i * 100 - 750, player.getPlayerY() +300, 100, 100
+                    player.getPlayerX() + i * 100 - 750, player.getPlayerY() + 300, 100, 100
             );
         }
 
@@ -124,11 +124,12 @@ public class GameScreen implements Screen {
                     shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
 
                     if (player.isMovingDown()) {
-                        if (isPlayerTouchingWall(player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight(), (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight)) {
+                        if (isPlayerTouchingHitbox(player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight(), (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight)) {
                             player.setTouchingDownWall(true);
                         } else {
                             player.setTouchingDownWall(false);
                         }
+
                     }
                 }
             }
@@ -188,6 +189,11 @@ public class GameScreen implements Screen {
                     float rectHeight = 60;
                     shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
 
+                    if (isPlayerTouchingHitbox(player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight(), (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
+                        player.setPlayerHealth(player.getPlayerHealth() - 1);
+                        player.setCanTakeDamage(false);
+                    }
+
                 }
             }
         }
@@ -205,6 +211,11 @@ public class GameScreen implements Screen {
                     float rectWidth = 60;
                     float rectHeight = 60;
                     shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+
+                    if (isPlayerTouchingHitbox(player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight(), (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
+                        player.setPlayerHealth(player.getPlayerHealth() - 1);
+                        player.setCanTakeDamage(false);
+                    }
 
                 }
             }
@@ -227,6 +238,13 @@ public class GameScreen implements Screen {
         }
         shapeRenderer.end();
 
+        if(!player.isCanTakeDamage() && player.getDamageTimer() < 100){
+            player.setDamageTimer(player.getDamageTimer()+1);
+        }else{
+            player.setCanTakeDamage(true);
+            player.setDamageTimer(0);
+        }
+
     }
 
     private void drawMazeElements() {
@@ -237,7 +255,7 @@ public class GameScreen implements Screen {
         }
     }
 
-    private boolean isPlayerTouchingWall(int pX, int pY, int pW, int pH, int wX, int wY, int wW, int wH) {
+    private boolean isPlayerTouchingHitbox(int pX, int pY, int pW, int pH, int wX, int wY, int wW, int wH) {
         return pX < wX + wW && pY < wY + wH && pX + pW > wX && pY + pH > wY;
     }
 
