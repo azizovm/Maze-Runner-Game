@@ -19,6 +19,7 @@ public class MazeRunnerGame extends Game {
     // Screens
     private MenuScreen menuScreen;
     private GameScreen gameScreen;
+    private Player player;
 
     // Sprite Batch for rendering
     private static SpriteBatch spriteBatch;
@@ -89,21 +90,31 @@ public class MazeRunnerGame extends Game {
         }
     }
 
-    /**
-     * Switches to the game screen.
-     */
+
     public void goToGame(TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2) {
 
-        this.setScreen(new GameScreen(this, mazeMap, mazeMap2, new Player(0, 0, 55, 110, 3, 3, 70))); // Set the current screen to GameScreen
+        this.setScreen(new GameScreen(this, mazeMap, mazeMap2, new Player(this, 0, 0, 55, 110, 3, 3, 60))); // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
         }
     }
 
-    /**
-     * Loads the character animation from the character.png file.
-     */
+    public void goToLosingScreen(){
+        this.setScreen(new LosingScreen(this));
+        if (gameScreen != null) {
+            gameScreen.dispose(); // Dispose the game screen if it exists
+            gameScreen = null;
+        }
+    }
+
+    public void goToWinningScreen(){
+        this.setScreen(new WinningScreen(this));
+        if (gameScreen != null) {
+            gameScreen.dispose(); // Dispose the game screen if it exists
+            gameScreen = null;
+        }
+    }
 
 
     /**

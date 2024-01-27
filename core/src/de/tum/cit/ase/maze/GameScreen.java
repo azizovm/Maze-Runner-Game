@@ -40,6 +40,7 @@ public class GameScreen implements Screen {
         this.mazeMap2 = mazeMap2;
 
         shapeRenderer = new ShapeRenderer();
+
         // Create and configure the camera for the game view
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
@@ -58,45 +59,46 @@ public class GameScreen implements Screen {
         player.handlerInput();
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) game.goToMenu();
 
+        //If player has no lives left
+        if (player.getPlayerHealth() == 0) game.goToLosingScreen();
 
+        //Camera centered on player
         camera.position.x = player.getPlayerX();
         camera.position.y = player.getPlayerY();
-
-        ScreenUtils.clear(0, 0, 0, 1); // Clear the screen
+        //Camera update
+        ScreenUtils.clear(0, 0, 0, 1);
         MazeRunnerGame.getSpriteBatch().setProjectionMatrix(camera.combined);
-        camera.update(); // Update the camera
+        camera.update();
 
         // Move text in a circular path to have an example of a moving object
         sinusInput += delta;
 
-        // Set up and begin drawing with the sprite batch
-        camera.update();
-        game.getSpriteBatch().setProjectionMatrix(camera.combined);
-        game.getSpriteBatch().begin(); // Important to call this before drawing anything
+        //Start drawing
+        MazeRunnerGame.getSpriteBatch().begin();
 
         drawMazeElements();
 
         //Player
-        game.getSpriteBatch().draw(
+        MazeRunnerGame.getSpriteBatch().draw(
                 player.getCharacterAnimation().getKeyFrame(sinusInput, true),
                 player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight()
         );
 
         //Player Health
         for (int i = 0; i < player.getPlayerHealth(); i++) {
-            game.getSpriteBatch().draw(
+            MazeRunnerGame.getSpriteBatch().draw(
                     player.getCharacterHealthAnimation().getKeyFrame(sinusInput, true),
-                    player.getPlayerX() + i * 100 - 750, player.getPlayerY() + 300, 100, 100
+                    (camera.position.x - (float) Gdx.graphics.getWidth() / 2) + i * 100 + 10, (camera.position.y + (float) Gdx.graphics.getHeight() / 2) - 100, 100, 100
             );
         }
 
         //Player Key-Status
         if (player.isHasKey()) {
-            game.getSpriteBatch().draw(player.getCharacterKeyStatusAnimation().getKeyFrame(sinusInput, true),
-                    player.getPlayerX() + 100 * player.getPlayerHealth() - 750, player.getPlayerY() + 300, 100, 100);
+            MazeRunnerGame.getSpriteBatch().draw(player.getCharacterKeyStatusAnimation().getKeyFrame(sinusInput, true),
+                    (camera.position.x - (float) Gdx.graphics.getWidth() / 2) + player.getPlayerHealth() * 100, (camera.position.y + (float) Gdx.graphics.getHeight() / 2) - 100, 100, 100);
         }
 
-        game.getSpriteBatch().end(); // Important to call this after drawing everything
+        MazeRunnerGame.getSpriteBatch().end();
 
         // Render the hitbox Player
         if (player.isHitboxVisible()) {
@@ -211,7 +213,6 @@ public class GameScreen implements Screen {
                         float rectWidth = 40;
                         float rectHeight = 40;
                         Rectangle rect = new Rectangle((int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight);
-
                     }
                 }
             }

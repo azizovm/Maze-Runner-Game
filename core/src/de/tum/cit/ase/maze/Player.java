@@ -11,6 +11,8 @@ import java.awt.*;
 
 public class Player {
 
+    MazeRunnerGame game;
+
     //Player position and size
     private int playerX;
     private int playerY;
@@ -57,7 +59,9 @@ public class Player {
     private Animation<TextureRegion> characterKeyStatusAnimation;
 
     //Constructor
-    public Player(int playerX, int playerY, int playerWidth, int playerHeight, int playerHealth, int playerSpeed, int damageCooldown) {
+    public Player(MazeRunnerGame game, int playerX, int playerY, int playerWidth, int playerHeight, int playerHealth, int playerSpeed, int damageCooldown) {
+
+        this.game = game;
 
         this.playerX = playerX;
         this.playerY = playerY;
@@ -286,6 +290,10 @@ public class Player {
                         if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
                             hitWall = true;
                             break;
+                        }
+                    }else{
+                        if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
+                            game.goToWinningScreen();
                         }
                     }
                 }
