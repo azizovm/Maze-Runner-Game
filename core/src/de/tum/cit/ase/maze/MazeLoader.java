@@ -19,12 +19,7 @@ import java.io.File;
 
 public class MazeLoader {
     // Constants to represent different maze elements
-    private static final int WALL = 0;
-    private static final int ENTRY_POINT = 1;
-    private static final int EXIT = 2;
-    private static final int TRAP = 3;
-    private static final int ENEMY = 4;
-    private static final int KEY = 5;
+
     private static int[][] intMazeMap;
     private static int[][] mazeMapType;
     // Map to store loaded maze data

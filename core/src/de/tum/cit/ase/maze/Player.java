@@ -289,7 +289,6 @@ public class Player {
                         }
                     }
                 }
-
             }
         }
         return !hitWall;
