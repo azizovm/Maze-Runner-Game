@@ -20,7 +20,7 @@ public class Player {
     private final int playerHeight;
 
     //Player hitbox
-    Rectangle hitbox;
+    Rectangle PlayerHitbox;
 
     //Player Attributes
     private int playerHealth;
@@ -70,7 +70,7 @@ public class Player {
         this.playerHealth = playerHealth;
         this.playerSpeed = playerSpeed;
 
-        hitbox = new Rectangle(getPlayerX() + getPlayerWidth() / 10, getPlayerY() + getPlayerHeight() / 5, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3);
+        PlayerHitbox = new Rectangle(getPlayerX() + getPlayerWidth() / 10, getPlayerY() + getPlayerHeight() / 5, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3);
 
         canTakeDamage = true;
         damageTimer = 0;
@@ -291,8 +291,8 @@ public class Player {
                             hitWall = true;
                             break;
                         }
-                    }else{
-                        if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
+                    } else {
+                        if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c] + 20, rectY[r][c] + 20, rectWidth[r][c]/2 , rectHeight[r][c] /2)) {
                             game.goToWinningScreen();
                         }
                     }

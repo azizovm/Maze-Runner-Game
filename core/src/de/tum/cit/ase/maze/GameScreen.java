@@ -16,6 +16,7 @@ public class GameScreen implements Screen {
     //Other classes
     private final MazeRunnerGame game;
     private final Player player;
+    private final Enemy enemy;
 
     //Maze objects
     private final TextureRegion[][] mazeMap;
@@ -32,10 +33,11 @@ public class GameScreen implements Screen {
     private boolean spawn;
 
     //Constructor
-    public GameScreen(MazeRunnerGame game, TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2, Player player) {
+    public GameScreen(MazeRunnerGame game, TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2, Player player, Enemy enemy) {
 
         this.game = game;
         this.player = player;
+        this.enemy = enemy;
         this.mazeMap = mazeMap;
         this.mazeMap2 = mazeMap2;
 
@@ -49,6 +51,7 @@ public class GameScreen implements Screen {
         spawn = true;
 
         player.loadCharacterAnimation();
+        enemy.loadEnemyAnimation();
     }
 
     //Screen interface methods with necessary functionality
@@ -98,9 +101,22 @@ public class GameScreen implements Screen {
                     (camera.position.x - (float) Gdx.graphics.getWidth() / 2) + player.getPlayerHealth() * 100, (camera.position.y + (float) Gdx.graphics.getHeight() / 2) - 100, 100, 100);
         }
 
+        //Enemy
+        for (int r = 0; r < mazeMap.length; r++) {
+            for (int c = 0; c < mazeMap[0].length; c++) {
+                if (MazeLoader.getMazeMapType()[r][c] == 5) {
+                    MazeRunnerGame.getSpriteBatch().draw(
+                            enemy.getEnemyDownAnimation().getKeyFrame(sinusInput, true),
+                            enemy.getEnemyX()[r][c], enemy.getEnemyY()[r][c], enemy.getEnemyWidth()[r][c], enemy.getEnemyHeight()[r][c]
+                    );
+                }
+            }
+        }
+
+
         MazeRunnerGame.getSpriteBatch().end();
 
-        // Render the hitbox Player
+        //Render the hitbox Player
         if (player.isHitboxVisible()) {
             shapeRenderer.setColor(Color.RED);
             shapeRenderer.setProjectionMatrix(camera.combined);
@@ -111,8 +127,7 @@ public class GameScreen implements Screen {
             shapeRenderer.end();
         }
 
-
-        // Render the hitbox Wall
+        //Render the hitbox Wall
         if (player.isHitboxVisible()) {
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
@@ -137,14 +152,12 @@ public class GameScreen implements Screen {
                         float rectY = r * 60;
                         float rectWidth = 60;
                         float rectHeight = 60;
-                        Rectangle rect = new Rectangle((int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight);
                     }
                 }
             }
         }
 
-
-        // Render the hitbox Entry
+        //Render the hitbox Entry
         if (player.isHitboxVisible()) {
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
@@ -174,7 +187,6 @@ public class GameScreen implements Screen {
                         float rectY = r * 60;
                         float rectWidth = 60;
                         float rectHeight = 60;
-                        Rectangle rect = new Rectangle((int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight);
                         if (spawn) {
                             player.setPlayerX((int) rectX);
                             player.setPlayerY((int) rectY - 10);
@@ -185,8 +197,7 @@ public class GameScreen implements Screen {
             }
         }
 
-
-        // Render the hitbox Exit
+        //Render the hitbox Exit
         if (player.isHitboxVisible()) {
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
@@ -212,14 +223,12 @@ public class GameScreen implements Screen {
                         float rectY = r * 60 + 10;
                         float rectWidth = 40;
                         float rectHeight = 40;
-                        Rectangle rect = new Rectangle((int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight);
                     }
                 }
             }
         }
 
-
-        // Render the hitbox Trap
+        //Render the hitbox Trap
         if (player.isHitboxVisible()) {
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
@@ -251,7 +260,6 @@ public class GameScreen implements Screen {
                         float rectY = r * 60;
                         float rectWidth = 60;
                         float rectHeight = 60;
-                        Rectangle rect = new Rectangle((int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight);
                         if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
                             player.setPlayerHealth(player.getPlayerHealth() - 1);
                             player.setCanTakeDamage(false);
@@ -262,8 +270,7 @@ public class GameScreen implements Screen {
             }
         }
 
-
-        // Render the hitbox Enemy
+        //Render the hitbox Enemy
         if (player.isHitboxVisible()) {
             shapeRenderer.setProjectionMatrix(camera.combined);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
@@ -276,7 +283,6 @@ public class GameScreen implements Screen {
                         float rectWidth = 40;
                         float rectHeight = 40;
                         shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
-
                         if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
                             player.setPlayerHealth(player.getPlayerHealth() - 1);
                             player.setCanTakeDamage(false);
@@ -294,8 +300,6 @@ public class GameScreen implements Screen {
                         float rectY = r * 60 + 10;
                         float rectWidth = 40;
                         float rectHeight = 40;
-                        Rectangle rect = new Rectangle((int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight);
-
                         if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
                             player.setPlayerHealth(player.getPlayerHealth() - 1);
                             player.setCanTakeDamage(false);
@@ -306,7 +310,7 @@ public class GameScreen implements Screen {
             }
         }
 
-        // Render the hitbox Key
+        //Render the hitbox Key
         if (!player.isHasKey()) {
             if (player.isHitboxVisible()) {
                 shapeRenderer.setProjectionMatrix(camera.combined);
@@ -335,7 +339,6 @@ public class GameScreen implements Screen {
                             float rectY = r * 60 + 10;
                             float rectWidth = 40;
                             float rectHeight = 40;
-                            Rectangle rect = new Rectangle((int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight);
                             if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
                                 player.setHasKey(true);
                             }
@@ -345,7 +348,7 @@ public class GameScreen implements Screen {
             }
         }
 
-
+        //Damage cooldown
         if (!player.isCanTakeDamage() && player.getDamageTimer() < player.getDamageCooldown()) {
             player.setDamageTimer(player.getDamageTimer() + 1);
         } else {
@@ -355,19 +358,21 @@ public class GameScreen implements Screen {
 
     }
 
+    //Draws maze
     private void drawMazeElements() {
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 if (player.isHasKey() && MazeLoader.getMazeMapType()[r][c] == 6) {
-                    game.getSpriteBatch().draw(mazeMap2[r][c], c * 60, r * 60, 60, 60);
+                    MazeRunnerGame.getSpriteBatch().draw(mazeMap2[r][c], c * 60, r * 60, 60, 60);
                 } else {
-                    game.getSpriteBatch().draw(mazeMap2[r][c], c * 60, r * 60, 60, 60);
-                    game.getSpriteBatch().draw(mazeMap[r][c], c * 60, r * 60, 60, 60);
+                    MazeRunnerGame.getSpriteBatch().draw(mazeMap2[r][c], c * 60, r * 60, 60, 60);
+                    MazeRunnerGame.getSpriteBatch().draw(mazeMap[r][c], c * 60, r * 60, 60, 60);
                 }
             }
         }
     }
 
+    //Checks collision
     public static boolean isPlayerTouchingHitbox(int pX, int pY, int pW, int pH, int wX, int wY, int wW, int wH) {
         return pX < wX + wW && pY < wY + wH && pX + pW > wX && pY + pH > wY;
     }
@@ -390,7 +395,6 @@ public class GameScreen implements Screen {
 
     }
 
-
     @Override
     public void hide() {
     }
@@ -399,5 +403,4 @@ public class GameScreen implements Screen {
     public void dispose() {
     }
 
-    // Additional methods and logic can be added as needed for the game screen
 }
