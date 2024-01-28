@@ -64,7 +64,11 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) game.goToMenu();
 
         //If player has no lives left
-        if (player.getPlayerHealth() == 0) game.goToLosingScreen();
+        if (player.getPlayerHealth() == 0) {
+            game.getMusics().getBackgroundMusic().stop();
+            game.getMusics().getLosingMusic().play();
+            game.goToLosingScreen();
+        }
 
         //Camera centered on player
         camera.position.x = player.getPlayerX();
@@ -101,6 +105,7 @@ public class GameScreen implements Screen {
             MazeRunnerGame.getSpriteBatch().draw(player.getCharacterKeyStatusAnimation().getKeyFrame(sinusInput, true),
                     (camera.position.x - (float) Gdx.graphics.getWidth() / 2) + player.getPlayerHealth() * 100, (camera.position.y + (float) Gdx.graphics.getHeight() / 2) - 100, 100, 100);
         }
+
 
         //Enemy
         for (int r = 0; r < mazeMap.length; r++) {
@@ -245,6 +250,7 @@ public class GameScreen implements Screen {
 
                         if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
                             player.setPlayerHealth(player.getPlayerHealth() - 1);
+                            game.getMusics().getLostHealth().play();
                             player.setCanTakeDamage(false);
                         }
 
@@ -263,6 +269,7 @@ public class GameScreen implements Screen {
                         float rectHeight = 60;
                         if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
                             player.setPlayerHealth(player.getPlayerHealth() - 1);
+                            game.getMusics().getLostHealth().play();
                             player.setCanTakeDamage(false);
                         }
 
@@ -286,6 +293,7 @@ public class GameScreen implements Screen {
                         shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
                         if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
                             player.setPlayerHealth(player.getPlayerHealth() - 1);
+                            game.getMusics().getLostHealth().play();
                             player.setCanTakeDamage(false);
                         }
 
@@ -303,6 +311,7 @@ public class GameScreen implements Screen {
                         float rectHeight = 40;
                         if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
                             player.setPlayerHealth(player.getPlayerHealth() - 1);
+                            game.getMusics().getLostHealth().play();
                             player.setCanTakeDamage(false);
                         }
 
@@ -327,6 +336,7 @@ public class GameScreen implements Screen {
                             shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
                             if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
                                 player.setHasKey(true);
+                                game.getMusics().getKeyCollected().play();
                             }
                         }
                     }
@@ -342,6 +352,7 @@ public class GameScreen implements Screen {
                             float rectHeight = 40;
                             if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
                                 player.setHasKey(true);
+                                game.getMusics().getKeyCollected().play();
                             }
                         }
                     }

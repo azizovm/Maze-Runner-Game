@@ -22,6 +22,8 @@ public class MazeRunnerGame extends Game {
     private GameScreen gameScreen;
     private Player player;
 
+    private Musics musics;
+
     // Sprite Batch for rendering
     private static SpriteBatch spriteBatch;
 
@@ -38,6 +40,7 @@ public class MazeRunnerGame extends Game {
     public MazeRunnerGame(NativeFileChooser fileChooser) {
         super();
         this.fileChooser = fileChooser;
+        this.musics = new Musics();
     }
 
     public void showFileChooser() {
@@ -69,16 +72,19 @@ public class MazeRunnerGame extends Game {
     public void create() {
         spriteBatch = new SpriteBatch(); // Create SpriteBatch
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
+        musics.loadMusic();
+        musics.getBackgroundMusic().play();
         // Load character animation
 
         // Play some background music
         // Background sound
 
-        Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("background.mp3"));
+        /*
+        Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("C:\\Users\\meziz\\IdeaProjects\\fophn2324infun2324projectworkx-thelast\\assets\\Musics\\background.mp3"));
         backgroundMusic.setLooping(true);
         backgroundMusic.setVolume(0.04f);
         backgroundMusic.play();
-
+*/
         goToMenu(); // Navigate to the menu screen
     }
 
@@ -140,5 +146,9 @@ public class MazeRunnerGame extends Game {
 
     public static SpriteBatch getSpriteBatch() {
         return spriteBatch;
+    }
+
+    public Musics getMusics() {
+        return musics;
     }
 }

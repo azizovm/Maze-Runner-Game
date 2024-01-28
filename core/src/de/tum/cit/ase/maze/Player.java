@@ -294,9 +294,8 @@ public class Player {
                         }
                     } else {
                         if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c] + 20, rectY[r][c] + 20, rectWidth[r][c]/2 , rectHeight[r][c] /2)) {
-
-                            Music doorOpeningMusic = Gdx.audio.newMusic(Gdx.files.internal("win.mp3"));
-                            doorOpeningMusic.play();
+                            game.getMusics().getBackgroundMusic().stop();
+                            game.getMusics().getWinningMusic().play();
                             game.goToWinningScreen();
                         }
                     }

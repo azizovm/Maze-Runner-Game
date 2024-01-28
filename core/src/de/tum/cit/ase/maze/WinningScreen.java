@@ -33,7 +33,7 @@ public class WinningScreen implements Screen {
         var camera = new OrthographicCamera();
         camera.zoom = 1.0f; // Set camera zoom for a closer view
 
-        bgImage = new Texture(Gdx.files.internal("6f9d664486ad30e498dd8b0adba500f3.png"));
+        bgImage = new Texture(Gdx.files.internal("background.png"));
         Viewport viewport = new ScreenViewport(camera); // Create a viewport with the camera
         stage = new Stage(viewport, game.getSpriteBatch()); // Create a stage for UI elements
         batch = new SpriteBatch();
@@ -57,6 +57,8 @@ public class WinningScreen implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.goToMenu();
+                game.getMusics().getWinningMusic().stop();
+                game.getMusics().getBackgroundMusic().play();
             }
         });
         exitGameButton.addListener(new ChangeListener() {
