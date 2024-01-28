@@ -29,6 +29,11 @@ public class MenuScreen implements Screen {
     private Batch batch;
     private MapScreen mapScreen;
 
+    //Hardcore-mode
+    private boolean hardcoreOn;
+    public static int playerHealth;
+    public static int enemySpeed;
+
     /**
      * Constructor for MenuScreen. Sets up the camera, viewport, stage, and UI elements.
      *
@@ -60,6 +65,9 @@ public class MenuScreen implements Screen {
         TextButton continueGameButton = new TextButton("Continue Game", game.getSkin());
         table.add(continueGameButton).width(300).padBottom(20).row();
 
+        TextButton hardcoreButton = new TextButton("Hardcore: OFF", game.getSkin());
+        table.add(hardcoreButton).width(300).padBottom(20).row();
+
         TextButton exitGameButton = new TextButton("Exit Game", game.getSkin());
         table.add(exitGameButton).width(300).row();
         goToGameButton.addListener(new ChangeListener() {
@@ -79,6 +87,24 @@ public class MenuScreen implements Screen {
         } else {
             continueGameButton.setDisabled(true);
         }
+
+        hardcoreButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+
+                if(!hardcoreOn){
+                    hardcoreOn = true;
+                    playerHealth = 1;
+                    enemySpeed = 4;
+                    hardcoreButton.setText("Hardcore: ON");
+                }else{
+                    hardcoreOn = false;
+                    playerHealth = 3;
+                    enemySpeed = 2;
+                    hardcoreButton.setText("Hardcore: OFF");
+                }
+            }
+        });
 
 
         exitGameButton.addListener(new ChangeListener() {
