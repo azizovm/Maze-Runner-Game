@@ -2,6 +2,7 @@ package de.tum.cit.ase.maze;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -72,10 +73,12 @@ public class MazeRunnerGame extends Game {
 
         // Play some background music
         // Background sound
-        /*Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("background.mp3"));
+
+        Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("background.mp3"));
         backgroundMusic.setLooping(true);
+        backgroundMusic.setVolume(0.04f);
         backgroundMusic.play();
-*/
+
         goToMenu(); // Navigate to the menu screen
     }
 
@@ -109,6 +112,7 @@ public class MazeRunnerGame extends Game {
     }
 
     public void goToWinningScreen() {
+
         this.setScreen(new WinningScreen(this));
         if (gameScreen != null) {
             gameScreen.dispose(); // Dispose the game screen if it exists

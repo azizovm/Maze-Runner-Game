@@ -2,6 +2,7 @@ package de.tum.cit.ase.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -293,6 +294,9 @@ public class Player {
                         }
                     } else {
                         if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c] + 20, rectY[r][c] + 20, rectWidth[r][c]/2 , rectHeight[r][c] /2)) {
+
+                            Music doorOpeningMusic = Gdx.audio.newMusic(Gdx.files.internal("win.mp3"));
+                            doorOpeningMusic.play();
                             game.goToWinningScreen();
                         }
                     }
