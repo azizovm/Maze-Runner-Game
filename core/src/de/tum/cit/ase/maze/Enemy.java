@@ -18,6 +18,7 @@ public class Enemy {
 
     //Enemy Attributes
     private int enemySpeed;
+    private boolean[][] alive;
 
     //Maze for collision
     int[][] rectX;
@@ -43,6 +44,7 @@ public class Enemy {
         enemyY = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
         enemyWidth = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
         enemyHeight = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
+        alive = new boolean[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
 
         for (int r = 0; r < this.mazeMap.length; r++) {
             for (int c = 0; c < this.mazeMap[0].length; c++) {
@@ -51,6 +53,7 @@ public class Enemy {
                     enemyY[r][c] = r * 60;
                     this.enemyWidth[r][c] = 60;
                     this.enemyHeight[r][c] = 60;
+                    alive[r][c] = true;
                 }
             }
         }
@@ -219,5 +222,13 @@ public class Enemy {
 
     public TextureRegion[][] getMazeMap() {
         return mazeMap;
+    }
+
+    public boolean[][] getAlive() {
+        return alive;
+    }
+
+    public void setAlive(boolean[][] alive) {
+        this.alive = alive;
     }
 }

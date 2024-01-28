@@ -2,7 +2,6 @@ package de.tum.cit.ase.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -27,9 +26,19 @@ public class Player {
     private int playerHealth;
     private int playerSpeed;
 
+    //Damage cooldown
     private boolean canTakeDamage;
     private int damageTimer;
     private final int damageCooldown;
+
+    //Attack cooldown
+    private boolean attacks;
+    private int attackTimer;
+    private int attackCooldown;
+
+    private boolean attacksDuration;
+    private int attackDurationTimer;
+    private int attackDurationCooldown;
 
     private boolean sprinting;
     private boolean hitboxVisible;
@@ -56,11 +65,13 @@ public class Player {
     private Animation<TextureRegion> characterDownAnimation;
     private Animation<TextureRegion> characterLeftAnimation;
 
+    private Animation<TextureRegion> characterAttackAnimation;
+
     private Animation<TextureRegion> characterHealthAnimation;
     private Animation<TextureRegion> characterKeyStatusAnimation;
 
     //Constructor
-    public Player(MazeRunnerGame game, int playerX, int playerY, int playerWidth, int playerHeight, int playerHealth, int playerSpeed, int damageCooldown) {
+    public Player(MazeRunnerGame game, int playerX, int playerY, int playerWidth, int playerHeight, int playerHealth, int playerSpeed, int damageCooldown, int attackCooldown, int attackDurationCooldown) {
 
         this.game = game;
 
@@ -76,6 +87,14 @@ public class Player {
         canTakeDamage = true;
         damageTimer = 0;
         this.damageCooldown = damageCooldown;
+
+        attacks = true;
+        attackTimer = 0;
+        this.attackCooldown = attackCooldown;
+
+        attacksDuration = false;
+        attackDurationTimer = 0;
+        this.attackDurationCooldown = attackDurationCooldown;
 
         sprinting = false;
         hitboxVisible = false;
@@ -125,6 +144,8 @@ public class Player {
         Array<TextureRegion> walkDownFrames = new Array<>(TextureRegion.class);
         Array<TextureRegion> walkLeftFrames = new Array<>(TextureRegion.class);
 
+        Array<TextureRegion> attackFrames = new Array<>(TextureRegion.class);
+
         Array<TextureRegion> healthFrames = new Array<>(TextureRegion.class);
         Array<TextureRegion> keyStatusFrames = new Array<>(TextureRegion.class);
 
@@ -154,6 +175,11 @@ public class Player {
             walkLeftFrames.add(new TextureRegion(walkSheetCharacter, col * frameWidth, 6 * frameHeight, frameWidth, 2 * frameHeight));
         }
 
+        //Add frames for attacking
+        for (int col = 0; col < animationFrames; col++) {
+            attackFrames.add(new TextureRegion(walkSheetCharacter, col * frameWidth * 2, 8 * frameHeight, frameWidth * 2, 2 * frameHeight));
+        }
+
         //Add frames for Health
         healthFrames.add(new TextureRegion(walkSheetObjects, 4 * frameHeight, 0, frameWidth, frameHeight));
 
@@ -167,6 +193,8 @@ public class Player {
         characterDownAnimation = new Animation<>(frameDuration, walkDownFrames);
         characterLeftAnimation = new Animation<>(frameDuration, walkLeftFrames);
 
+        characterAttackAnimation = new Animation<>(frameDuration, attackFrames);
+
         characterHealthAnimation = new Animation<>(frameDuration, healthFrames);
         characterKeyStatusAnimation = new Animation<>(frameDuration, keyStatusFrames);
     }
@@ -179,7 +207,7 @@ public class Player {
         if ((Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.UP)) && (!Gdx.input.isKeyPressed(Input.Keys.S) && !Gdx.input.isKeyPressed(Input.Keys.DOWN))) {
             //Only one animation and diagonal movement
             if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
-                setCharacterAnimation(getCharacterUpAnimation());
+                if (!attacksDuration) setCharacterAnimation(getCharacterUpAnimation());
                 if (isValidMove(0, playerSpeed) && !entryOpenUp) setPlayerY(getPlayerY() + getPlayerSpeed());
             } else {
                 if (isValidMove(0, playerSpeed) && !entryOpenUp) setPlayerY(getPlayerY() + (getPlayerSpeed() - 1));
@@ -190,7 +218,7 @@ public class Player {
         //Right
         if ((Gdx.input.isKeyPressed(Input.Keys.D) || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) && (!Gdx.input.isKeyPressed(Input.Keys.A) && !Gdx.input.isKeyPressed(Input.Keys.LEFT))) {
             //Only one animation and diagonal movement
-            setCharacterAnimation(getCharacterRightAnimation());
+            if (!attacksDuration) setCharacterAnimation(getCharacterRightAnimation());
             if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
                 if (isValidMove(playerSpeed, 0) && !entryOpenRight) setPlayerX(getPlayerX() + getPlayerSpeed());
             } else {
@@ -203,7 +231,7 @@ public class Player {
         if ((Gdx.input.isKeyPressed(Input.Keys.S) || Gdx.input.isKeyPressed(Input.Keys.DOWN)) && (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.UP))) {
             //Only one animation and diagonal movement
             if (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
-                setCharacterAnimation(getCharacterDownAnimation());
+                if (!attacksDuration) setCharacterAnimation(getCharacterDownAnimation());
                 if (isValidMove(0, -playerSpeed) && !entryOpenDown) setPlayerY(getPlayerY() - getPlayerSpeed());
             } else {
                 if (isValidMove(0, -playerSpeed) && !entryOpenDown) setPlayerY(getPlayerY() - (getPlayerSpeed() - 1));
@@ -214,7 +242,7 @@ public class Player {
         //Left
         if ((Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.LEFT)) && (!Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.RIGHT))) {
             //Only one animation and diagonal movement
-            setCharacterAnimation(getCharacterLeftAnimation());
+            if (!attacksDuration) setCharacterAnimation(getCharacterLeftAnimation());
             if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.S)) {
                 if (isValidMove(-playerSpeed, 0) && !entryOpenLeft) setPlayerX(getPlayerX() - getPlayerSpeed());
             } else {
@@ -225,7 +253,7 @@ public class Player {
 
         //Standing
         if (!Gdx.input.isKeyPressed(Input.Keys.W) && !Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.S) && !Gdx.input.isKeyPressed(Input.Keys.A) && !Gdx.input.isKeyPressed(Input.Keys.UP) && !Gdx.input.isKeyPressed(Input.Keys.RIGHT) && !Gdx.input.isKeyPressed(Input.Keys.DOWN) && !Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            setCharacterAnimation(getCharacterStandingAnimation());
+            if (!attacksDuration) setCharacterAnimation(getCharacterStandingAnimation());
         }
 
         //Sprint
@@ -239,6 +267,15 @@ public class Player {
 
         //Show hitbox
         if (Gdx.input.isKeyJustPressed(Input.Keys.H)) hitboxVisible = !hitboxVisible;
+
+        //Attack
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            if (attacks) {
+                attacks = false;
+                attacksDuration = true;
+                setCharacterAnimation(getCharacterAttackAnimation());
+            }
+        }
     }
 
     private boolean isValidMove(int x, int y) {
@@ -293,7 +330,7 @@ public class Player {
                             break;
                         }
                     } else {
-                        if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c] + 20, rectY[r][c] + 20, rectWidth[r][c]/2 , rectHeight[r][c] /2)) {
+                        if (GameScreen.isPlayerTouchingHitbox(getPlayerX() + getPlayerWidth() / 10 + x, getPlayerY() + getPlayerHeight() / 5 + y, getPlayerWidth() - getPlayerWidth() / 5, getPlayerHeight() / 3, rectX[r][c] + 20, rectY[r][c] + 20, rectWidth[r][c] / 2, rectHeight[r][c] / 2)) {
                             game.getMusics().getBackgroundMusic().stop();
                             game.getMusics().getWinningMusic().play();
                             game.goToWinningScreen();
@@ -412,5 +449,200 @@ public class Player {
 
     public int getDamageTimer() {
         return damageTimer;
+    }
+
+    public MazeRunnerGame getGame() {
+        return game;
+    }
+
+    public Rectangle getPlayerHitbox() {
+        return PlayerHitbox;
+    }
+
+
+    public int getAttackTimer() {
+        return attackTimer;
+    }
+
+    public int getAttackCooldown() {
+        return attackCooldown;
+    }
+
+    public boolean isAttacks() {
+        return attacks;
+    }
+
+
+    public boolean isSprinting() {
+        return sprinting;
+    }
+
+    public boolean isOutOfEntry() {
+        return outOfEntry;
+    }
+
+    public boolean isHitWall() {
+        return hitWall;
+    }
+
+    public boolean isEntryOpenUp() {
+        return entryOpenUp;
+    }
+
+    public boolean isEntryOpenRight() {
+        return entryOpenRight;
+    }
+
+    public boolean isEntryOpenDown() {
+        return entryOpenDown;
+    }
+
+    public boolean isEntryOpenLeft() {
+        return entryOpenLeft;
+    }
+
+    public int[][] getRectX() {
+        return rectX;
+    }
+
+    public int[][] getRectY() {
+        return rectY;
+    }
+
+    public int[][] getRectWidth() {
+        return rectWidth;
+    }
+
+    public int[][] getRectHeight() {
+        return rectHeight;
+    }
+
+    public void setGame(MazeRunnerGame game) {
+        this.game = game;
+    }
+
+    public void setPlayerHitbox(Rectangle playerHitbox) {
+        PlayerHitbox = playerHitbox;
+    }
+
+
+    public void setAttackTimer(int attackTimer) {
+        this.attackTimer = attackTimer;
+    }
+
+    public void setAttackCooldown(int attackCooldown) {
+        this.attackCooldown = attackCooldown;
+    }
+
+    public void setAttacks(boolean attacks) {
+        this.attacks = attacks;
+    }
+
+    public void setSprinting(boolean sprinting) {
+        this.sprinting = sprinting;
+    }
+
+    public void setHitboxVisible(boolean hitboxVisible) {
+        this.hitboxVisible = hitboxVisible;
+    }
+
+    public void setOutOfEntry(boolean outOfEntry) {
+        this.outOfEntry = outOfEntry;
+    }
+
+    public void setHitWall(boolean hitWall) {
+        this.hitWall = hitWall;
+    }
+
+    public void setEntryOpenUp(boolean entryOpenUp) {
+        this.entryOpenUp = entryOpenUp;
+    }
+
+    public void setEntryOpenRight(boolean entryOpenRight) {
+        this.entryOpenRight = entryOpenRight;
+    }
+
+    public void setEntryOpenDown(boolean entryOpenDown) {
+        this.entryOpenDown = entryOpenDown;
+    }
+
+    public void setEntryOpenLeft(boolean entryOpenLeft) {
+        this.entryOpenLeft = entryOpenLeft;
+    }
+
+    public void setRectX(int[][] rectX) {
+        this.rectX = rectX;
+    }
+
+    public void setRectY(int[][] rectY) {
+        this.rectY = rectY;
+    }
+
+    public void setRectWidth(int[][] rectWidth) {
+        this.rectWidth = rectWidth;
+    }
+
+    public void setRectHeight(int[][] rectHeight) {
+        this.rectHeight = rectHeight;
+    }
+
+    public void setCharacterStandingAnimation(Animation<TextureRegion> characterStandingAnimation) {
+        this.characterStandingAnimation = characterStandingAnimation;
+    }
+
+    public void setCharacterUpAnimation(Animation<TextureRegion> characterUpAnimation) {
+        this.characterUpAnimation = characterUpAnimation;
+    }
+
+    public void setCharacterRightAnimation(Animation<TextureRegion> characterRightAnimation) {
+        this.characterRightAnimation = characterRightAnimation;
+    }
+
+    public void setCharacterDownAnimation(Animation<TextureRegion> characterDownAnimation) {
+        this.characterDownAnimation = characterDownAnimation;
+    }
+
+    public void setCharacterLeftAnimation(Animation<TextureRegion> characterLeftAnimation) {
+        this.characterLeftAnimation = characterLeftAnimation;
+    }
+
+    public void setCharacterHealthAnimation(Animation<TextureRegion> characterHealthAnimation) {
+        this.characterHealthAnimation = characterHealthAnimation;
+    }
+
+    public void setCharacterKeyStatusAnimation(Animation<TextureRegion> characterKeyStatusAnimation) {
+        this.characterKeyStatusAnimation = characterKeyStatusAnimation;
+    }
+
+    public void setAttackDurationTimer(int attackDurationTimer) {
+        this.attackDurationTimer = attackDurationTimer;
+    }
+
+    public void setAttackDurationCooldown(int attackDurationCooldown) {
+        this.attackDurationCooldown = attackDurationCooldown;
+    }
+
+    public void setAttacksDuration(boolean attacksDuration) {
+        this.attacksDuration = attacksDuration;
+    }
+
+    public boolean isAttacksDuration() {
+        return attacksDuration;
+    }
+
+    public int getAttackDurationTimer() {
+        return attackDurationTimer;
+    }
+
+    public int getAttackDurationCooldown() {
+        return attackDurationCooldown;
+    }
+
+    public void setCharacterAttackAnimation(Animation<TextureRegion> characterAttackAnimation) {
+        this.characterAttackAnimation = characterAttackAnimation;
+    }
+
+    public Animation<TextureRegion> getCharacterAttackAnimation() {
+        return characterAttackAnimation;
     }
 }

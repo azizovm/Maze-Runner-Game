@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import java.awt.*;
@@ -87,10 +88,18 @@ public class GameScreen implements Screen {
         drawMazeElements();
 
         //Player
-        MazeRunnerGame.getSpriteBatch().draw(
-                player.getCharacterAnimation().getKeyFrame(sinusInput, true),
-                player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight()
-        );
+        if (!player.isAttacksDuration()) {
+            MazeRunnerGame.getSpriteBatch().draw(
+                    player.getCharacterAnimation().getKeyFrame(sinusInput, true),
+                    player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight()
+            );
+        } else {
+            MazeRunnerGame.getSpriteBatch().draw(
+                    player.getCharacterAnimation().getKeyFrame(sinusInput, true),
+                    player.getPlayerX() - (float) player.getPlayerWidth() / 2, player.getPlayerY(), player.getPlayerWidth() * 2, player.getPlayerHeight()
+            );
+        }
+
 
         //Player Health
         for (int i = 0; i < player.getPlayerHealth(); i++) {
@@ -105,7 +114,6 @@ public class GameScreen implements Screen {
             MazeRunnerGame.getSpriteBatch().draw(player.getCharacterKeyStatusAnimation().getKeyFrame(sinusInput, true),
                     (camera.position.x - (float) Gdx.graphics.getWidth() / 2) + player.getPlayerHealth() * 100, (camera.position.y + (float) Gdx.graphics.getHeight() / 2) - 100, 100, 100);
         }
-
 
         //Enemy
         for (int r = 0; r < mazeMap.length; r++) {
@@ -292,9 +300,13 @@ public class GameScreen implements Screen {
                         float rectHeight = 40;
                         shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
                         if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
-                            player.setPlayerHealth(player.getPlayerHealth() - 1);
-                            game.getMusics().getLostHealth().play();
-                            player.setCanTakeDamage(false);
+                            if (!player.isAttacksDuration()) {
+                                player.setPlayerHealth(player.getPlayerHealth() - 1);
+                                game.getMusics().getLostHealth().play();
+                                player.setCanTakeDamage(false);
+                            } else {
+
+                            }
                         }
 
                     }
@@ -310,9 +322,13 @@ public class GameScreen implements Screen {
                         float rectWidth = 40;
                         float rectHeight = 40;
                         if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
-                            player.setPlayerHealth(player.getPlayerHealth() - 1);
-                            game.getMusics().getLostHealth().play();
-                            player.setCanTakeDamage(false);
+                            if (!player.isAttacksDuration()) {
+                                player.setPlayerHealth(player.getPlayerHealth() - 1);
+                                game.getMusics().getLostHealth().play();
+                                player.setCanTakeDamage(false);
+                            } else {
+
+                            }
                         }
 
                     }
@@ -366,6 +382,22 @@ public class GameScreen implements Screen {
         } else {
             player.setCanTakeDamage(true);
             player.setDamageTimer(0);
+        }
+
+        //Attack cooldown
+        if (!player.isAttacks() && player.getAttackTimer() < player.getAttackCooldown()) {
+            player.setAttackTimer(player.getAttackTimer() + 1);
+        } else if (!player.isAttacks() && player.getAttackTimer() == player.getAttackCooldown()) {
+            player.setAttacks(true);
+            player.setAttackTimer(0);
+        }
+
+        //Attack
+        if (player.isAttacksDuration() && player.getAttackDurationTimer() < player.getAttackDurationCooldown()) {
+            player.setAttackDurationTimer(player.getAttackDurationTimer() + 1);
+        } else if (player.isAttacksDuration() && player.getAttackDurationTimer() == player.getAttackDurationCooldown()) {
+            player.setAttacksDuration(false);
+            player.setAttackDurationTimer(0);
         }
 
     }
