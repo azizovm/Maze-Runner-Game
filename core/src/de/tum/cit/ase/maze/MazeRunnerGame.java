@@ -102,7 +102,17 @@ public class MazeRunnerGame extends Game {
 
     public void goToGame(TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2) {
 
-        this.setScreen(new GameScreen(this, mazeMap, mazeMap2, new Player(this, 0, 0, 55, 110, MenuScreen.playerHealth, 3, 60, 100, 20), new Enemy(MenuScreen.enemySpeed, mazeMap))); // Set the current screen to GameScreen
+        Enemy[][] enemies = new Enemy[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
+        for (int r = 0; r < mazeMap.length; r++) {
+            for (int c = 0; c < mazeMap[0].length; c++) {
+                if (MazeLoader.getMazeMapType()[r][c] == 5) {
+                    enemies[r][c] = new Enemy(r * 60, c * 60, 60, 60, MenuScreen.enemySpeed, mazeMap);
+                }
+            }
+        }
+
+
+        this.setScreen(new GameScreen(this, mazeMap, mazeMap2, new Player(this, 0, 0, 55, 110, MenuScreen.playerHealth, 3, 60, 100, 20), enemies)); // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;

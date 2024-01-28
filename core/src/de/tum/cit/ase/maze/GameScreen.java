@@ -18,7 +18,7 @@ public class GameScreen implements Screen {
     //Other classes
     private final MazeRunnerGame game;
     private final Player player;
-    private final Enemy enemy;
+    private final Enemy[][] enemies;
 
     //Maze objects
     private final TextureRegion[][] mazeMap;
@@ -35,11 +35,11 @@ public class GameScreen implements Screen {
     private boolean spawn;
 
     //Constructor
-    public GameScreen(MazeRunnerGame game, TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2, Player player, Enemy enemy) {
+    public GameScreen(MazeRunnerGame game, TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2, Player player, Enemy[][] enemies) {
 
         this.game = game;
         this.player = player;
-        this.enemy = enemy;
+        this.enemies = enemies;
         this.mazeMap = mazeMap;
         this.mazeMap2 = mazeMap2;
 
@@ -53,7 +53,14 @@ public class GameScreen implements Screen {
         spawn = true;
 
         player.loadCharacterAnimation();
-        enemy.loadEnemyAnimation();
+        for (int r = 0; r < mazeMap.length; r++) {
+            for (int c = 0; c < mazeMap[0].length; c++) {
+                if (MazeLoader.getMazeMapType()[r][c] == 5) {
+                    enemies[r][c].loadEnemyAnimation();
+                }
+            }
+        }
+
     }
 
     //Screen interface methods with necessary functionality
@@ -69,6 +76,14 @@ public class GameScreen implements Screen {
             game.getMusics().getBackgroundMusic().stop();
             game.getMusics().getLosingMusic().play();
             game.goToLosingScreen();
+        }
+
+        for (int r = 0; r < mazeMap.length; r++) {
+            for (int c = 0; c < mazeMap[0].length; c++) {
+                if (MazeLoader.getMazeMapType()[r][c] == 5) {
+                    enemies[r][c].enemyMovement();
+                }
+            }
         }
 
         //Camera centered on player
@@ -119,10 +134,12 @@ public class GameScreen implements Screen {
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 if (MazeLoader.getMazeMapType()[r][c] == 5) {
-                    MazeRunnerGame.getSpriteBatch().draw(
-                            enemy.getEnemyDownAnimation().getKeyFrame(sinusInput, true),
-                            enemy.getEnemyX()[r][c], enemy.getEnemyY()[r][c], enemy.getEnemyWidth()[r][c], enemy.getEnemyHeight()[r][c]
-                    );
+                    if (enemies[r][c].isAlive()) {
+                        MazeRunnerGame.getSpriteBatch().draw(
+                                enemies[r][c].getEnemyAnimation().getKeyFrame(sinusInput, true),
+                                enemies[r][c].getEnemyX(), enemies[r][c].getEnemyY(), enemies[r][c].getEnemyWidth(), enemies[r][c].getEnemyHeight()
+                        );
+                    }
                 }
             }
         }
@@ -294,18 +311,20 @@ public class GameScreen implements Screen {
             for (int r = 0; r < mazeMap.length; r++) {
                 for (int c = 0; c < mazeMap[0].length; c++) {
                     if (MazeLoader.getMazeMapType()[r][c] == 5) {
-                        float rectX = c * 60 + 10;
-                        float rectY = r * 60 + 10;
-                        float rectWidth = 40;
-                        float rectHeight = 40;
-                        shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
-                        if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
-                            if (!player.isAttacksDuration()) {
-                                player.setPlayerHealth(player.getPlayerHealth() - 1);
-                                game.getMusics().getLostHealth().play();
-                                player.setCanTakeDamage(false);
-                            } else {
-
+                        if (enemies[r][c].isAlive()) {
+                            float rectX = enemies[r][c].getEnemyX() + 10;
+                            float rectY = enemies[r][c].getEnemyY() + 10;
+                            float rectWidth = (float) enemies[r][c].getEnemyWidth() / 3 * 2;
+                            float rectHeight = (float) enemies[r][c].getEnemyHeight() / 3 * 2;
+                            shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+                            if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
+                                if (!player.isAttacksDuration()) {
+                                    player.setPlayerHealth(player.getPlayerHealth() - 1);
+                                    game.getMusics().getLostHealth().play();
+                                    player.setCanTakeDamage(false);
+                                } else {
+                                    enemies[r][c].setAlive(false);
+                                }
                             }
                         }
 
@@ -317,17 +336,19 @@ public class GameScreen implements Screen {
             for (int r = 0; r < mazeMap.length; r++) {
                 for (int c = 0; c < mazeMap[0].length; c++) {
                     if (MazeLoader.getMazeMapType()[r][c] == 5) {
-                        float rectX = c * 60 + 10;
-                        float rectY = r * 60 + 10;
-                        float rectWidth = 40;
-                        float rectHeight = 40;
-                        if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
-                            if (!player.isAttacksDuration()) {
-                                player.setPlayerHealth(player.getPlayerHealth() - 1);
-                                game.getMusics().getLostHealth().play();
-                                player.setCanTakeDamage(false);
-                            } else {
-
+                        if (enemies[r][c].isAlive()) {
+                            float rectX = enemies[r][c].getEnemyX() + 10;
+                            float rectY = enemies[r][c].getEnemyY() + 10;
+                            float rectWidth = (float) enemies[r][c].getEnemyWidth() / 3 * 2;
+                            float rectHeight = (float) enemies[r][c].getEnemyHeight() / 3 * 2;
+                            if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
+                                if (!player.isAttacksDuration()) {
+                                    player.setPlayerHealth(player.getPlayerHealth() - 1);
+                                    game.getMusics().getLostHealth().play();
+                                    player.setCanTakeDamage(false);
+                                } else {
+                                    enemies[r][c].setAlive(false);
+                                }
                             }
                         }
 

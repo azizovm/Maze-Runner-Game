@@ -49,6 +49,7 @@ public class MenuScreen implements Screen {
         batch = new SpriteBatch();
 
         playerHealth = 3;
+        enemySpeed = 2;
         mapScreen = new MapScreen(game);
 
         Table table = new Table(); // Create a table for layout
