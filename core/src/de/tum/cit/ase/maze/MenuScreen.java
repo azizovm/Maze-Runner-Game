@@ -48,7 +48,7 @@ public class MenuScreen implements Screen {
         stage = new Stage(viewport, game.getSpriteBatch()); // Create a stage for UI elements
         batch = new SpriteBatch();
 
-
+        playerHealth = 3;
         mapScreen = new MapScreen(game);
 
         Table table = new Table(); // Create a table for layout
