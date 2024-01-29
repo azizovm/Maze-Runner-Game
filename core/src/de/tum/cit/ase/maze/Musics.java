@@ -5,6 +5,9 @@ import com.badlogic.gdx.audio.Music;
 
 import javax.swing.plaf.multi.MultiInternalFrameUI;
 
+/**
+ * Class for all sounds
+ */
 public class Musics {
     private Music backgroundMusic;
     private Music winningMusic;
@@ -15,6 +18,9 @@ public class Musics {
 
     }
 
+    /**
+     * Stores all sound files in variables
+     */
     public void loadMusic(){
         backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("Musics/background.mp3"));
         winningMusic = Gdx.audio.newMusic(Gdx.files.internal("Musics/win.mp3"));

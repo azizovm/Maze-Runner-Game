@@ -2,7 +2,6 @@ package de.tum.cit.ase.maze;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -21,6 +20,9 @@ public class MazeRunnerGame extends Game {
     // Screens
     private MenuScreen menuScreen;
     private GameScreen gameScreen;
+    private MapScreen mapScreen;
+    private WinningScreen winningScreen;
+    private LosingScreen losingScreen;
     private Player player;
     private int lastX;
     private int lastY;
@@ -86,34 +88,39 @@ public class MazeRunnerGame extends Game {
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json")); // Load UI skin
         musics.loadMusic();
         musics.getBackgroundMusic().play();
-        // Load character animation
 
-        // Play some background music
-        // Background sound
-
-        /*
-        Music backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal("C:\\Users\\meziz\\IdeaProjects\\fophn2324infun2324projectworkx-thelast\\assets\\Musics\\background.mp3"));
-        backgroundMusic.setLooping(true);
-        backgroundMusic.setVolume(0.04f);
-        backgroundMusic.play();
-*/
-        goToMenu(); // Navigate to the menu screen
+        goToMenu();
     }
 
     /**
-     * Switches to the menu screen.
+     * Called when going to the menu
      */
     public void goToMenu() {
-        this.setScreen(new MenuScreen(this)); // Set the current screen to MenuScreen
+        this.setScreen(new MenuScreen(this));
         if (gameScreen != null) {
-            gameScreen.dispose(); // Dispose the game screen if it exists
+            gameScreen.dispose();
             gameScreen = null;
         }
     }
 
+    /**
+     * Called when going to the map chooser
+     */
+    public void goToMap() {
+        this.mapScreen = new MapScreen(this); // Initialisieren Sie mapScreen
+        this.setScreen(mapScreen);
+        if (menuScreen != null) {
+            menuScreen.dispose();
+            menuScreen = null;
+        }
+    }
 
+    /**
+     * Called when going into a game, also creates all enemies
+     * @param mazeMap
+     * @param mazeMap2
+     */
     public void goToGame(TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2) {
-
         Enemy[][] enemies = new Enemy[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
@@ -122,16 +129,32 @@ public class MazeRunnerGame extends Game {
                 }
             }
         }
-
-
         this.setScreen(new GameScreen(this, mazeMap, mazeMap2, new Player(this, 0, 0, 55, 110, MenuScreen.playerHealth, 3, 60, 100, 20), enemies)); // Set the current screen to GameScreen
         if (menuScreen != null) {
             menuScreen.dispose(); // Dispose the menu screen if it exists
             menuScreen = null;
         }
+        if (mapScreen != null) {
+            mapScreen.dispose(); // Dispose the menu screen if it exists
+            mapScreen = null;
+        }
+        if (mapScreen != null) {
+            mapScreen.dispose();
+            mapScreen = null;
+        }
+        if (winningScreen != null) {
+            winningScreen.dispose(); // Dispose the menu screen if it exists
+            winningScreen = null;
+        }
+        if (losingScreen != null) {
+            losingScreen.dispose(); // Dispose the menu screen if it exists
+            losingScreen = null;
+        }
     }
 
-
+    /**
+     * Called when losing the game
+     */
     public void goToLosingScreen() {
         this.setScreen(new LosingScreen(this));
         if (gameScreen != null) {
@@ -140,6 +163,9 @@ public class MazeRunnerGame extends Game {
         }
     }
 
+    /**
+     * Called when winning the game
+     */
     public void goToWinningScreen() {
 
         this.setScreen(new WinningScreen(this));
@@ -148,14 +174,8 @@ public class MazeRunnerGame extends Game {
             gameScreen = null;
         }
     }
-    /*public void returnToGame(){
-        if (gameScreen != null){
-            new
-            gameScreen = null;
-        }
-        this.setScreen(GameScreen.pausedScreen);
-    }
-*/
+
+
     /**
      * Cleans up resources when the game is disposed.
      */

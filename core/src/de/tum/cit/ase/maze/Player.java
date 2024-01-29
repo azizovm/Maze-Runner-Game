@@ -9,6 +9,9 @@ import com.badlogic.gdx.utils.Array;
 
 import java.awt.*;
 
+/**
+ * Class for the player
+ */
 public class Player {
 
     MazeRunnerGame game;
@@ -34,11 +37,11 @@ public class Player {
     //Attack cooldown
     private boolean attacks;
     private int attackTimer;
-    private int attackCooldown;
+    private final int attackCooldown;
 
     private boolean attacksDuration;
     private int attackDurationTimer;
-    private int attackDurationCooldown;
+    private final int attackDurationCooldown;
 
     private boolean sprinting;
     private boolean hitboxVisible;
@@ -70,7 +73,19 @@ public class Player {
     private Animation<TextureRegion> characterHealthAnimation;
     private Animation<TextureRegion> characterKeyStatusAnimation;
 
-    //Constructor
+    /**
+     * Constructor to initialize all attributes
+     * @param game
+     * @param playerX
+     * @param playerY
+     * @param playerWidth
+     * @param playerHeight
+     * @param playerHealth
+     * @param playerSpeed
+     * @param damageCooldown
+     * @param attackCooldown
+     * @param attackDurationCooldown
+     */
     public Player(MazeRunnerGame game, int playerX, int playerY, int playerWidth, int playerHeight, int playerHealth, int playerSpeed, int damageCooldown, int attackCooldown, int attackDurationCooldown) {
 
         this.game = game;
@@ -123,7 +138,10 @@ public class Player {
 
     }
 
-    //Loads character animation
+    /**
+     * Loads character animation for walking and attacking
+     * Loads animation for health and key status
+     */
     void loadCharacterAnimation() {
 
         //Files
@@ -199,7 +217,9 @@ public class Player {
         characterKeyStatusAnimation = new Animation<>(frameDuration, keyStatusFrames);
     }
 
-    //Key handler
+    /**
+     * Handles the key inputs for walking, sprinting, showing hitboxes and attacking
+     */
     public void handlerInput() {
 
         //Walking WASD and Keys
@@ -278,6 +298,12 @@ public class Player {
         }
     }
 
+    /**
+     * Tests if moving the character in a certain direction is possible or not
+     * @param x
+     * @param y
+     * @return
+     */
     private boolean isValidMove(int x, int y) {
 
         hitWall = false;

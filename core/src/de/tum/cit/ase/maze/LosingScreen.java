@@ -18,6 +18,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
+/**
+ * Class for the losing screen
+ */
 public class LosingScreen implements Screen {
     private final Stage stage;
     private Texture bgImage;

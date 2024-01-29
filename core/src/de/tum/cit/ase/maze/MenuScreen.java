@@ -1,9 +1,7 @@
 package de.tum.cit.ase.maze;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
@@ -11,7 +9,6 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -20,13 +17,12 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 /**
- * The MenuScreen class is responsible for displaying the main menu of the game.
- * It extends the LibGDX Screen class and sets up the UI components for the menu.
+ * For everything in the menu screen
  */
 public class MenuScreen implements Screen {
     private final Stage stage;
-    private Texture bgImage;
-    private Batch batch;
+    private final Texture bgImage;
+    private final Batch batch;
     private MapScreen mapScreen;
 
     //Hardcore-mode
@@ -45,11 +41,11 @@ public class MenuScreen implements Screen {
 
         bgImage = new Texture(Gdx.files.internal("background.png"));
         Viewport viewport = new ScreenViewport(camera); // Create a viewport with the camera
-        stage = new Stage(viewport, game.getSpriteBatch()); // Create a stage for UI elements
+        stage = new Stage(viewport, MazeRunnerGame.getSpriteBatch()); // Create a stage for UI elements
         batch = new SpriteBatch();
 
         playerHealth = 3;
-        enemySpeed = 1;
+        enemySpeed = 2;
         mapScreen = new MapScreen(game);
 
         Table table = new Table(); // Create a table for layout
@@ -60,11 +56,8 @@ public class MenuScreen implements Screen {
         table.add(new Label("Hello World from the Menu!", game.getSkin(), "title")).padBottom(80).row();
 
         // Create and add a button to go to the game screen
-        TextButton goToGameButton = new TextButton("Start Game", game.getSkin());
+        TextButton goToGameButton = new TextButton("Start new Game", game.getSkin());
         table.add(goToGameButton).width(300).padBottom(20).row();
-
-        TextButton continueGameButton = new TextButton("Continue Game", game.getSkin());
-        table.add(continueGameButton).width(300).padBottom(20).row();
 
         TextButton hardcoreButton = new TextButton("Hardcore: OFF", game.getSkin());
         table.add(hardcoreButton).width(300).padBottom(20).row();
@@ -74,35 +67,23 @@ public class MenuScreen implements Screen {
         goToGameButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.setScreen(mapScreen); // Change to the game screen when button is pressed
+                game.goToMap(); // Change to the game screen when button is pressed
             }
         });
-
-        if (game.esc) {
-            continueGameButton.addListener(new ChangeListener() {
-                @Override
-                public void changed(ChangeEvent event, Actor actor) {
-                    continueGameButton.setDisabled(false);
-
-                }
-            });
-        } else {
-            continueGameButton.setDisabled(true);
-        }
 
         hardcoreButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
 
-                if(!hardcoreOn){
+                if (!hardcoreOn) {
                     hardcoreOn = true;
                     playerHealth = 1;
-                    enemySpeed = 3;
+                    enemySpeed = 4;
                     hardcoreButton.setText("Hardcore: ON");
-                }else{
+                } else {
                     hardcoreOn = false;
                     playerHealth = 3;
-                    enemySpeed = 1;
+                    enemySpeed = 2;
                     hardcoreButton.setText("Hardcore: OFF");
                 }
             }
@@ -117,12 +98,15 @@ public class MenuScreen implements Screen {
         });
     }
 
+    /**
+     * Updates all drawings
+     * @param delta The time in seconds since the last render.
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT); // Clear the screen
         batch.setProjectionMatrix(stage.getCamera().combined);
         batch.begin();
-
         batch.draw(bgImage, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         batch.end();
         stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f)); // Update the stage
