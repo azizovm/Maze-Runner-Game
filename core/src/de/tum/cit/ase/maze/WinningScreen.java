@@ -55,8 +55,8 @@ public class WinningScreen implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.goToMenu();
-                game.getMusics().getWinningMusic().stop(); // Stop the
-                game.getMusics().getBackgroundMusic().play(); //
+                game.getMusics().getWinningMusic().stop(); // Stop the win music
+                game.getMusics().getBackgroundMusic().play(); // Play the main bg music
             }
         });
         exitGameButton.addListener(new ChangeListener() {
