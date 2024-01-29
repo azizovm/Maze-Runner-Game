@@ -45,6 +45,8 @@ public class GameScreen implements Screen {
 
     private final Stage stage;
     private final Batch batch;
+    TextButton goToGameButton;
+    TextButton continueGameButton;
 
     //Constructor
     public GameScreen(MazeRunnerGame game, TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2, Player player, Enemy[][] enemies) {
@@ -90,26 +92,11 @@ public class GameScreen implements Screen {
         stage.addActor(table);
 
         // Create and adds buttons to go to the pause
-        TextButton goToGameButton = new TextButton("Go to Menu", game.getSkin());
+        goToGameButton = new TextButton("Go to Menu", game.getSkin());
         table.add(goToGameButton).width(300).padBottom(20).row();
 
-        TextButton continueGameButton = new TextButton("Continue Game", game.getSkin());
+        continueGameButton = new TextButton("Continue Game", game.getSkin());
         table.add(continueGameButton).width(300).padBottom(20).row();
-
-        goToGameButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                game.goToMenu();
-            }
-        });
-
-        continueGameButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                paused = false;
-
-            }
-        });
     }
 
     //Screen interface methods with necessary functionality
@@ -451,6 +438,21 @@ public class GameScreen implements Screen {
             }
             //Paused
         } else {
+
+            goToGameButton.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    game.goToMenu();
+                }
+            });
+
+            continueGameButton.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    paused = false;
+
+                }
+            });
 
             //Filter
             Gdx.gl.glEnable(GL20.GL_BLEND);
