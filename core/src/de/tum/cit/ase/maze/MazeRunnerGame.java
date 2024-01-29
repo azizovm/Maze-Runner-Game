@@ -21,6 +21,17 @@ public class MazeRunnerGame extends Game {
     private MenuScreen menuScreen;
     private GameScreen gameScreen;
     private Player player;
+    private int lastX;
+    private int lastY;
+    public boolean esc = false;
+
+    public boolean isEsc() {
+        return esc;
+    }
+
+    public void setEsc(boolean esc) {
+        this.esc = esc;
+    }
 
     private Musics musics;
 
@@ -30,7 +41,7 @@ public class MazeRunnerGame extends Game {
     // UI Skin
     private Skin skin;
     private NativeFileChooser fileChooser;
-    // private Map<Point,Integer> mazeData = new HashMap<>();
+
 
     /**
      * Constructor for MazeRunnerGame.
@@ -106,7 +117,7 @@ public class MazeRunnerGame extends Game {
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 if (MazeLoader.getMazeMapType()[r][c] == 5) {
-                    enemies[r][c] = new Enemy(r * 60, c * 60, 60, 60, MenuScreen.enemySpeed, mazeMap);
+                    enemies[r][c] = new Enemy(c*60, r * 60, 60, 60, MenuScreen.enemySpeed, mazeMap);
                 }
             }
         }
@@ -118,6 +129,7 @@ public class MazeRunnerGame extends Game {
             menuScreen = null;
         }
     }
+
 
     public void goToLosingScreen() {
         this.setScreen(new LosingScreen(this));
@@ -160,5 +172,29 @@ public class MazeRunnerGame extends Game {
 
     public Musics getMusics() {
         return musics;
+    }
+
+    public Player getPlayer() {
+        return player;
+    }
+
+    public void setPlayer(Player player) {
+        this.player = player;
+    }
+
+    public int getLastX() {
+        return lastX;
+    }
+
+    public void setLastX(int lastX) {
+        this.lastX = lastX;
+    }
+
+    public int getLastY() {
+        return lastY;
+    }
+
+    public void setLastY(int lastY) {
+        this.lastY = lastY;
     }
 }

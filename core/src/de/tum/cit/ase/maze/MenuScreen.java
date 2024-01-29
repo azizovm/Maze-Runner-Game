@@ -78,11 +78,12 @@ public class MenuScreen implements Screen {
             }
         });
 
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+        if (game.esc) {
             continueGameButton.addListener(new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
                     continueGameButton.setDisabled(false);
+
                 }
             });
         } else {

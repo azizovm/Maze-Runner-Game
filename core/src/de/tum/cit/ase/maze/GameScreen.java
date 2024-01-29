@@ -61,6 +61,8 @@ public class GameScreen implements Screen {
             }
         }
 
+        game.setEsc(false);
+
     }
 
     //Screen interface methods with necessary functionality
@@ -69,7 +71,10 @@ public class GameScreen implements Screen {
 
         //Check for escape key press to go back to the menu
         player.handlerInput();
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) game.goToMenu();
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)){
+            game.setEsc(true);
+            game.goToMenu();
+        }
 
         //If player has no lives left
         if (player.getPlayerHealth() == 0) {
