@@ -50,7 +50,7 @@ public class MapScreen implements Screen {
         TextButton map1Button = new TextButton("Map 1", game.getSkin());
         table.add(map1Button).width(300).padBottom(20).row();
 
-        map1Button.addListener(new ClickListener(){
+        map1Button.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 MazeLoader.loadMazeData(1);
@@ -62,7 +62,7 @@ public class MapScreen implements Screen {
         TextButton map2Button = new TextButton("Map 2", game.getSkin());
         table.add(map2Button).width(300).padBottom(20).row();
 
-        map2Button.addListener(new ClickListener(){
+        map2Button.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 MazeLoader.loadMazeData(2);
@@ -74,7 +74,7 @@ public class MapScreen implements Screen {
         TextButton map3Button = new TextButton("Map 3", game.getSkin());
         table.add(map3Button).width(300).padBottom(20).row();
 
-        map3Button.addListener(new ClickListener(){
+        map3Button.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 MazeLoader.loadMazeData(3);
@@ -86,7 +86,7 @@ public class MapScreen implements Screen {
         TextButton map4Button = new TextButton("Map 4", game.getSkin());
         table.add(map4Button).width(300).padBottom(20).row();
 
-        map4Button.addListener(new ClickListener(){
+        map4Button.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 MazeLoader.loadMazeData(4);
@@ -98,7 +98,7 @@ public class MapScreen implements Screen {
         TextButton map5Button = new TextButton("Map 5", game.getSkin());
         table.add(map5Button).width(300).padBottom(20).row();
 
-        map5Button.addListener(new ClickListener(){
+        map5Button.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 MazeLoader.loadMazeData(5);
@@ -110,7 +110,7 @@ public class MapScreen implements Screen {
         TextButton loadMapButton = new TextButton("Load Your Map", game.getSkin());
         table.add(loadMapButton).width(300).padBottom(20).row();
 
-        loadMapButton.addListener(new ClickListener(){
+        loadMapButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.showFileChooser();
@@ -128,54 +128,49 @@ public class MapScreen implements Screen {
         });
     }
 
-    public TextureRegion[][] getMazeMap() {
-        return mazeMap;
+    @Override
+    public void render(float delta) {
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT); // Clear the screen
+        stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f)); // Update the stage
+        batch.setProjectionMatrix(stage.getCamera().combined);
+        batch.begin();
+        batch.draw(bgImage, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch.end();
+        stage.draw(); // Draw the stage
+
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        stage.getViewport().update(width, height, true); // Update the stage viewport on resize
+        stage.getCamera().position.set(stage.getCamera().viewportWidth / 2f, stage.getCamera().viewportHeight / 2f, 0);
     }
 
 
-        @Override
-        public void render(float delta){
-            Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT); // Clear the screen
-            stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f)); // Update the stage
-            batch.setProjectionMatrix(stage.getCamera().combined);
-            batch.begin();
-            batch.draw(bgImage, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-            batch.end();
-            stage.draw(); // Draw the stage
-
-        }
-
-        @Override
-        public void resize ( int width, int height){
-            stage.getViewport().update(width, height, true); // Update the stage viewport on resize
-            stage.getCamera().position.set(stage.getCamera().viewportWidth / 2f, stage.getCamera().viewportHeight / 2f, 0);
-        }
-
-
-        @Override
-        public void dispose () {
-            // Dispose of the stage when screen is disposed
-            stage.dispose();
-        }
-
-        @Override
-        public void show () {
-            // Set the input processor so the stage can receive input events
-            Gdx.input.setInputProcessor(stage);
-        }
-
-        // The following methods are part of the Screen interface but are not used in this screen.
-        @Override
-        public void pause () {
-        }
-
-        @Override
-        public void resume () {
-        }
-
-        @Override
-        public void hide () {
-        }
+    @Override
+    public void dispose() {
+        // Dispose of the stage when screen is disposed
+        stage.dispose();
     }
+
+    @Override
+    public void show() {
+        // Set the input processor so the stage can receive input events
+        Gdx.input.setInputProcessor(stage);
+    }
+
+    // The following methods are part of the Screen interface but are not used in this screen.
+    @Override
+    public void pause() {
+    }
+
+    @Override
+    public void resume() {
+    }
+
+    @Override
+    public void hide() {
+    }
+}
 
 

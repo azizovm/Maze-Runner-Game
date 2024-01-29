@@ -5,9 +5,18 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 
 public class GameScreen implements Screen {
 
@@ -30,6 +39,12 @@ public class GameScreen implements Screen {
     //New spawned in game
     private boolean spawn;
 
+    //For pause
+    private boolean paused;
+
+    private final Stage stage;
+    private final Batch batch;
+
     //Constructor
     public GameScreen(MazeRunnerGame game, TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2, Player player, Enemy[][] enemies) {
 
@@ -46,8 +61,10 @@ public class GameScreen implements Screen {
         camera.setToOrtho(false);
         camera.zoom = 1.0f;
 
+        //New spawned
         spawn = true;
 
+        //Animations of player and enemy
         player.loadCharacterAnimation();
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
@@ -57,8 +74,41 @@ public class GameScreen implements Screen {
             }
         }
 
-        game.setEsc(false);
+        paused = false;
 
+        //Paused
+        var camera = new OrthographicCamera();
+        camera.zoom = 1.0f;
+
+        Viewport viewport = new ScreenViewport(camera);
+        stage = new Stage(viewport, MazeRunnerGame.getSpriteBatch());
+        batch = new SpriteBatch();
+
+        Table table = new Table();
+        table.setFillParent(true);
+        stage.addActor(table);
+
+        // Create and adds buttons to go to the pause
+        TextButton goToGameButton = new TextButton("Go to Menu", game.getSkin());
+        table.add(goToGameButton).width(300).padBottom(20).row();
+
+        TextButton continueGameButton = new TextButton("Continue Game", game.getSkin());
+        table.add(continueGameButton).width(300).padBottom(20).row();
+
+        goToGameButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.goToMenu();
+            }
+        });
+
+        continueGameButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                paused = false;
+
+            }
+        });
     }
 
     //Screen interface methods with necessary functionality
@@ -66,316 +116,136 @@ public class GameScreen implements Screen {
     public void render(float delta) {
 
         //Check for escape key press to go back to the menu
-        player.handlerInput();
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)){
-            game.setEsc(true);
-            game.goToMenu();
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            paused = !paused;
         }
 
-        //If player has no lives left
-        if (player.getPlayerHealth() == 0) {
-            game.getMusics().getBackgroundMusic().stop();
-            game.getMusics().getLosingMusic().play();
-            game.goToLosingScreen();
-        }
+        if (!paused) {
+            //Player key handler
+            player.handlerInput();
 
-        //Enemy movement
-        for (int r = 0; r < mazeMap.length; r++) {
-            for (int c = 0; c < mazeMap[0].length; c++) {
-                if (MazeLoader.getMazeMapType()[r][c] == 5) {
-                    enemies[r][c].enemyMovement();
-                }
+            //If player has no lives left
+            if (player.getPlayerHealth() == 0) {
+                game.getMusics().getBackgroundMusic().stop();
+                game.getMusics().getLosingMusic().play();
+                game.goToLosingScreen();
             }
-        }
 
-        //Camera centered on player
-        camera.position.x = player.getPlayerX();
-        camera.position.y = player.getPlayerY();
-        //Camera update
-        ScreenUtils.clear(0, 0, 0, 1);
-        MazeRunnerGame.getSpriteBatch().setProjectionMatrix(camera.combined);
-        camera.update();
-
-        // Move text in a circular path to have an example of a moving object
-        sinusInput += delta;
-
-        //Start drawing
-        MazeRunnerGame.getSpriteBatch().begin();
-
-        drawMazeElements();
-
-        //Player
-        if (!player.isAttacksDuration()) {
-            MazeRunnerGame.getSpriteBatch().draw(
-                    player.getCharacterAnimation().getKeyFrame(sinusInput, true),
-                    player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight()
-            );
-        } else {
-            MazeRunnerGame.getSpriteBatch().draw(
-                    player.getCharacterAnimation().getKeyFrame(sinusInput, true),
-                    player.getPlayerX() - (float) player.getPlayerWidth() / 2, player.getPlayerY(), player.getPlayerWidth() * 2, player.getPlayerHeight()
-            );
-        }
-
-
-        //Player Health
-        for (int i = 0; i < player.getPlayerHealth(); i++) {
-            MazeRunnerGame.getSpriteBatch().draw(
-                    player.getCharacterHealthAnimation().getKeyFrame(sinusInput, true),
-                    (camera.position.x - (float) Gdx.graphics.getWidth() / 2) + i * 100 + 10, (camera.position.y + (float) Gdx.graphics.getHeight() / 2) - 100, 100, 100
-            );
-        }
-
-        //Player Key-Status
-        if (player.isHasKey()) {
-            MazeRunnerGame.getSpriteBatch().draw(player.getCharacterKeyStatusAnimation().getKeyFrame(sinusInput, true),
-                    (camera.position.x - (float) Gdx.graphics.getWidth() / 2) + player.getPlayerHealth() * 100, (camera.position.y + (float) Gdx.graphics.getHeight() / 2) - 100, 100, 100);
-        }
-
-        //Enemy
-        for (int r = 0; r < mazeMap.length; r++) {
-            for (int c = 0; c < mazeMap[0].length; c++) {
-                if (MazeLoader.getMazeMapType()[r][c] == 5) {
-                    if (enemies[r][c].isAlive()) {
-                        MazeRunnerGame.getSpriteBatch().draw(
-                                enemies[r][c].getEnemyAnimation().getKeyFrame(sinusInput, true),
-                                enemies[r][c].getEnemyX(), enemies[r][c].getEnemyY(), enemies[r][c].getEnemyWidth(), enemies[r][c].getEnemyHeight()
-                        );
-                    }
-                }
-            }
-        }
-
-
-        MazeRunnerGame.getSpriteBatch().end();
-
-        //Render the hitbox Player
-        if (player.isHitboxVisible()) {
-            shapeRenderer.setColor(Color.RED);
-            shapeRenderer.setProjectionMatrix(camera.combined);
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            shapeRenderer.rect(
-                    player.getPlayerX() + (float) player.getPlayerWidth() / 10, player.getPlayerY() + (float) player.getPlayerHeight() / 5, player.getPlayerWidth() - (float) player.getPlayerWidth() / 5, (float) player.getPlayerHeight() / 3
-            );
-            shapeRenderer.end();
-        }
-
-        //Render the hitbox Wall
-        if (player.isHitboxVisible()) {
-            shapeRenderer.setProjectionMatrix(camera.combined);
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            shapeRenderer.setColor(Color.BLUE);
+            //Enemy movement
             for (int r = 0; r < mazeMap.length; r++) {
                 for (int c = 0; c < mazeMap[0].length; c++) {
-                    if (MazeLoader.getMazeMapType()[r][c] == 1) {
-                        float rectX = c * 60;
-                        float rectY = r * 60;
-                        float rectWidth = 60;
-                        float rectHeight = 60;
-                        shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+                    if (MazeLoader.getMazeMapType()[r][c] == 5) {
+                        enemies[r][c].enemyMovement();
                     }
                 }
             }
-            shapeRenderer.end();
-        } else {
-            for (int r = 0; r < mazeMap.length; r++) {
-                for (int c = 0; c < mazeMap[0].length; c++) {
-                    if (MazeLoader.getMazeMapType()[r][c] == 1) {
-                        float rectX = c * 60;
-                        float rectY = r * 60;
-                        float rectWidth = 60;
-                        float rectHeight = 60;
-                    }
-                }
+
+            //Camera centered on player
+            camera.position.x = player.getPlayerX();
+            camera.position.y = player.getPlayerY();
+            //Camera update
+            ScreenUtils.clear(0, 0, 0, 1);
+            MazeRunnerGame.getSpriteBatch().setProjectionMatrix(camera.combined);
+            camera.update();
+
+            sinusInput += delta;
+
+            //Start drawing
+            MazeRunnerGame.getSpriteBatch().begin();
+
+            //Draws maze
+            drawMazeElements();
+
+            //Draws player
+            if (!player.isAttacksDuration()) {
+                MazeRunnerGame.getSpriteBatch().draw(
+                        player.getCharacterAnimation().getKeyFrame(sinusInput, true),
+                        player.getPlayerX(), player.getPlayerY(), player.getPlayerWidth(), player.getPlayerHeight()
+                );
+            } else {
+                MazeRunnerGame.getSpriteBatch().draw(
+                        player.getCharacterAnimation().getKeyFrame(sinusInput, true),
+                        player.getPlayerX() - (float) player.getPlayerWidth() / 2, player.getPlayerY(), player.getPlayerWidth() * 2, player.getPlayerHeight()
+                );
             }
-        }
 
-        //Render the hitbox Entry
-        if (player.isHitboxVisible()) {
-            shapeRenderer.setProjectionMatrix(camera.combined);
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            shapeRenderer.setColor(Color.YELLOW);
-            for (int r = 0; r < mazeMap.length; r++) {
-                for (int c = 0; c < mazeMap[0].length; c++) {
-                    if (MazeLoader.getMazeMapType()[r][c] == 2) {
-                        float rectX = c * 60;
-                        float rectY = r * 60;
-                        float rectWidth = 60;
-                        float rectHeight = 60;
-                        shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
-                        if (spawn) {
-                            player.setPlayerX((int) rectX);
-                            player.setPlayerY((int) rectY - 10);
-                            spawn = false;
-                        }
-                    }
-                }
+            //Draws player health
+            for (int i = 0; i < player.getPlayerHealth(); i++) {
+                MazeRunnerGame.getSpriteBatch().draw(
+                        player.getCharacterHealthAnimation().getKeyFrame(sinusInput, true),
+                        (camera.position.x - (float) Gdx.graphics.getWidth() / 2) + i * 100 + 10, (camera.position.y + (float) Gdx.graphics.getHeight() / 2) - 100, 100, 100
+                );
             }
-            shapeRenderer.end();
-        } else {
-            for (int r = 0; r < mazeMap.length; r++) {
-                for (int c = 0; c < mazeMap[0].length; c++) {
-                    if (MazeLoader.getMazeMapType()[r][c] == 2) {
-                        float rectX = c * 60;
-                        float rectY = r * 60;
-                        float rectWidth = 60;
-                        float rectHeight = 60;
-                        if (spawn) {
-                            player.setPlayerX((int) rectX);
-                            player.setPlayerY((int) rectY - 10);
-                            spawn = false;
-                        }
-                    }
-                }
+
+            //Draws player key-status
+            if (player.isHasKey()) {
+                MazeRunnerGame.getSpriteBatch().draw(player.getCharacterKeyStatusAnimation().getKeyFrame(sinusInput, true),
+                        (camera.position.x - (float) Gdx.graphics.getWidth() / 2) + player.getPlayerHealth() * 100, (camera.position.y + (float) Gdx.graphics.getHeight() / 2) - 100, 100, 100);
             }
-        }
 
-        //Render the hitbox Exit
-        if (player.isHitboxVisible()) {
-            shapeRenderer.setProjectionMatrix(camera.combined);
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            shapeRenderer.setColor(Color.GREEN);
-            for (int r = 0; r < mazeMap.length; r++) {
-                for (int c = 0; c < mazeMap[0].length; c++) {
-                    if (MazeLoader.getMazeMapType()[r][c] == 3) {
-                        float rectX = c * 60 + 10;
-                        float rectY = r * 60 + 10;
-                        float rectWidth = 40;
-                        float rectHeight = 40;
-                        shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
-
-                    }
-                }
-            }
-            shapeRenderer.end();
-        } else {
-            for (int r = 0; r < mazeMap.length; r++) {
-                for (int c = 0; c < mazeMap[0].length; c++) {
-                    if (MazeLoader.getMazeMapType()[r][c] == 3) {
-                        float rectX = c * 60 + 10;
-                        float rectY = r * 60 + 10;
-                        float rectWidth = 40;
-                        float rectHeight = 40;
-                    }
-                }
-            }
-        }
-
-        //Render the hitbox Trap
-        if (player.isHitboxVisible()) {
-            shapeRenderer.setProjectionMatrix(camera.combined);
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            shapeRenderer.setColor(Color.PINK);
-            for (int r = 0; r < mazeMap.length; r++) {
-                for (int c = 0; c < mazeMap[0].length; c++) {
-                    if (MazeLoader.getMazeMapType()[r][c] == 4) {
-                        float rectX = c * 60;
-                        float rectY = r * 60;
-                        float rectWidth = 60;
-                        float rectHeight = 60;
-                        shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
-
-                        if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
-                            player.setPlayerHealth(player.getPlayerHealth() - 1);
-                            game.getMusics().getLostHealth().play();
-                            player.setCanTakeDamage(false);
-                        }
-
-
-                    }
-                }
-            }
-            shapeRenderer.end();
-        } else {
-            for (int r = 0; r < mazeMap.length; r++) {
-                for (int c = 0; c < mazeMap[0].length; c++) {
-                    if (MazeLoader.getMazeMapType()[r][c] == 4) {
-                        float rectX = c * 60;
-                        float rectY = r * 60;
-                        float rectWidth = 60;
-                        float rectHeight = 60;
-                        if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
-                            player.setPlayerHealth(player.getPlayerHealth() - 1);
-                            game.getMusics().getLostHealth().play();
-                            player.setCanTakeDamage(false);
-                        }
-
-                    }
-                }
-            }
-        }
-
-        //Render the hitbox Enemy
-        if (player.isHitboxVisible()) {
-            shapeRenderer.setProjectionMatrix(camera.combined);
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            shapeRenderer.setColor(Color.PURPLE);
+            //Draws enemies
             for (int r = 0; r < mazeMap.length; r++) {
                 for (int c = 0; c < mazeMap[0].length; c++) {
                     if (MazeLoader.getMazeMapType()[r][c] == 5) {
                         if (enemies[r][c].isAlive()) {
-                            float rectX = enemies[r][c].getEnemyX() + 10;
-                            float rectY = enemies[r][c].getEnemyY() + 10;
-                            float rectWidth = (float) enemies[r][c].getEnemyWidth() / 3 * 2;
-                            float rectHeight = (float) enemies[r][c].getEnemyHeight() / 3 * 2;
-                            shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
-                            if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
-                                if (!player.isAttacksDuration()) {
-                                    player.setPlayerHealth(player.getPlayerHealth() - 1);
-                                    game.getMusics().getLostHealth().play();
-                                    player.setCanTakeDamage(false);
-                                } else {
-                                    enemies[r][c].setAlive(false);
-                                }
-                            }
+                            MazeRunnerGame.getSpriteBatch().draw(
+                                    enemies[r][c].getEnemyAnimation().getKeyFrame(sinusInput, true),
+                                    enemies[r][c].getEnemyX(), enemies[r][c].getEnemyY(), enemies[r][c].getEnemyWidth(), enemies[r][c].getEnemyHeight()
+                            );
                         }
-
                     }
                 }
             }
-            shapeRenderer.end();
-        } else {
-            for (int r = 0; r < mazeMap.length; r++) {
-                for (int c = 0; c < mazeMap[0].length; c++) {
-                    if (MazeLoader.getMazeMapType()[r][c] == 5) {
-                        if (enemies[r][c].isAlive()) {
-                            float rectX = enemies[r][c].getEnemyX() + 10;
-                            float rectY = enemies[r][c].getEnemyY() + 10;
-                            float rectWidth = (float) enemies[r][c].getEnemyWidth() / 3 * 2;
-                            float rectHeight = (float) enemies[r][c].getEnemyHeight() / 3 * 2;
-                            if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
-                                if (!player.isAttacksDuration()) {
-                                    player.setPlayerHealth(player.getPlayerHealth() - 1);
-                                    game.getMusics().getLostHealth().play();
-                                    player.setCanTakeDamage(false);
-                                } else {
-                                    enemies[r][c].setAlive(false);
-                                }
-                            }
-                        }
 
-                    }
-                }
+            MazeRunnerGame.getSpriteBatch().end();
+
+            //Render the hitbox Player
+            if (player.isHitboxVisible()) {
+                shapeRenderer.setColor(Color.RED);
+                shapeRenderer.setProjectionMatrix(camera.combined);
+                shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+                shapeRenderer.rect(
+                        player.getPlayerX() + (float) player.getPlayerWidth() / 10, player.getPlayerY() + (float) player.getPlayerHeight() / 5, player.getPlayerWidth() - (float) player.getPlayerWidth() / 5, (float) player.getPlayerHeight() / 3
+                );
+                shapeRenderer.end();
             }
-        }
 
-        //Render the hitbox Key
-        if (!player.isHasKey()) {
+            //Render the hitbox Wall
             if (player.isHitboxVisible()) {
                 shapeRenderer.setProjectionMatrix(camera.combined);
                 shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-                shapeRenderer.setColor(Color.CYAN);
+                shapeRenderer.setColor(Color.BLUE);
                 for (int r = 0; r < mazeMap.length; r++) {
                     for (int c = 0; c < mazeMap[0].length; c++) {
-                        if (MazeLoader.getMazeMapType()[r][c] == 6) {
-                            float rectX = c * 60 + 10;
-                            float rectY = r * 60 + 10;
-                            float rectWidth = 40;
-                            float rectHeight = 40;
+                        if (MazeLoader.getMazeMapType()[r][c] == 1) {
+                            float rectX = c * 60;
+                            float rectY = r * 60;
+                            float rectWidth = 60;
+                            float rectHeight = 60;
                             shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
-                            if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
-                                player.setHasKey(true);
-                                game.getMusics().getKeyCollected().play();
+                        }
+                    }
+                }
+                shapeRenderer.end();
+            }
+
+            //Render the hitbox Entry
+            if (player.isHitboxVisible()) {
+                shapeRenderer.setProjectionMatrix(camera.combined);
+                shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+                shapeRenderer.setColor(Color.YELLOW);
+                for (int r = 0; r < mazeMap.length; r++) {
+                    for (int c = 0; c < mazeMap[0].length; c++) {
+                        if (MazeLoader.getMazeMapType()[r][c] == 2) {
+                            float rectX = c * 60;
+                            float rectY = r * 60;
+                            float rectWidth = 60;
+                            float rectHeight = 60;
+                            shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+                            if (spawn) {
+                                player.setPlayerX((int) rectX);
+                                player.setPlayerY((int) rectY - 10);
+                                spawn = false;
                             }
                         }
                     }
@@ -384,45 +254,214 @@ public class GameScreen implements Screen {
             } else {
                 for (int r = 0; r < mazeMap.length; r++) {
                     for (int c = 0; c < mazeMap[0].length; c++) {
-                        if (MazeLoader.getMazeMapType()[r][c] == 6) {
-                            float rectX = c * 60 + 10;
-                            float rectY = r * 60 + 10;
-                            float rectWidth = 40;
-                            float rectHeight = 40;
-                            if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
-                                player.setHasKey(true);
-                                game.getMusics().getKeyCollected().play();
+                        if (MazeLoader.getMazeMapType()[r][c] == 2) {
+                            float rectX = c * 60;
+                            float rectY = r * 60;
+                            if (spawn) {
+                                player.setPlayerX((int) rectX);
+                                player.setPlayerY((int) rectY - 10);
+                                spawn = false;
                             }
                         }
                     }
                 }
             }
-        }
 
-        //Damage cooldown
-        if (!player.isCanTakeDamage() && player.getDamageTimer() < player.getDamageCooldown()) {
-            player.setDamageTimer(player.getDamageTimer() + 1);
+            //Render the hitbox Exit
+            if (player.isHitboxVisible()) {
+                shapeRenderer.setProjectionMatrix(camera.combined);
+                shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+                shapeRenderer.setColor(Color.GREEN);
+                for (int r = 0; r < mazeMap.length; r++) {
+                    for (int c = 0; c < mazeMap[0].length; c++) {
+                        if (MazeLoader.getMazeMapType()[r][c] == 3) {
+                            float rectX = c * 60 + 10;
+                            float rectY = r * 60 + 10;
+                            float rectWidth = 40;
+                            float rectHeight = 40;
+                            shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+
+                        }
+                    }
+                }
+                shapeRenderer.end();
+            }
+
+            //Render the hitbox Trap
+            if (player.isHitboxVisible()) {
+                shapeRenderer.setProjectionMatrix(camera.combined);
+                shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+                shapeRenderer.setColor(Color.PINK);
+                for (int r = 0; r < mazeMap.length; r++) {
+                    for (int c = 0; c < mazeMap[0].length; c++) {
+                        if (MazeLoader.getMazeMapType()[r][c] == 4) {
+                            float rectX = c * 60;
+                            float rectY = r * 60;
+                            float rectWidth = 60;
+                            float rectHeight = 60;
+                            shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+
+                            if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
+                                player.setPlayerHealth(player.getPlayerHealth() - 1);
+                                game.getMusics().getLostHealth().play();
+                                player.setCanTakeDamage(false);
+                            }
+
+
+                        }
+                    }
+                }
+                shapeRenderer.end();
+            } else {
+                for (int r = 0; r < mazeMap.length; r++) {
+                    for (int c = 0; c < mazeMap[0].length; c++) {
+                        if (MazeLoader.getMazeMapType()[r][c] == 4) {
+                            float rectX = c * 60;
+                            float rectY = r * 60;
+                            float rectWidth = 60;
+                            float rectHeight = 60;
+                            if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
+                                player.setPlayerHealth(player.getPlayerHealth() - 1);
+                                game.getMusics().getLostHealth().play();
+                                player.setCanTakeDamage(false);
+                            }
+
+                        }
+                    }
+                }
+            }
+
+            //Render the hitbox Enemy
+            if (player.isHitboxVisible()) {
+                shapeRenderer.setProjectionMatrix(camera.combined);
+                shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+                shapeRenderer.setColor(Color.PURPLE);
+                for (int r = 0; r < mazeMap.length; r++) {
+                    for (int c = 0; c < mazeMap[0].length; c++) {
+                        if (MazeLoader.getMazeMapType()[r][c] == 5) {
+                            if (enemies[r][c].isAlive()) {
+                                float rectX = enemies[r][c].getEnemyX() + 10;
+                                float rectY = enemies[r][c].getEnemyY() + 10;
+                                float rectWidth = (float) enemies[r][c].getEnemyWidth() / 3 * 2;
+                                float rectHeight = (float) enemies[r][c].getEnemyHeight() / 3 * 2;
+                                shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+                                if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
+                                    if (!player.isAttacksDuration()) {
+                                        player.setPlayerHealth(player.getPlayerHealth() - 1);
+                                        game.getMusics().getLostHealth().play();
+                                        player.setCanTakeDamage(false);
+                                    } else {
+                                        enemies[r][c].setAlive(false);
+                                    }
+                                }
+                            }
+
+                        }
+                    }
+                }
+                shapeRenderer.end();
+            } else {
+                for (int r = 0; r < mazeMap.length; r++) {
+                    for (int c = 0; c < mazeMap[0].length; c++) {
+                        if (MazeLoader.getMazeMapType()[r][c] == 5) {
+                            if (enemies[r][c].isAlive()) {
+                                float rectX = enemies[r][c].getEnemyX() + 10;
+                                float rectY = enemies[r][c].getEnemyY() + 10;
+                                float rectWidth = (float) enemies[r][c].getEnemyWidth() / 3 * 2;
+                                float rectHeight = (float) enemies[r][c].getEnemyHeight() / 3 * 2;
+                                if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
+                                    if (!player.isAttacksDuration()) {
+                                        player.setPlayerHealth(player.getPlayerHealth() - 1);
+                                        game.getMusics().getLostHealth().play();
+                                        player.setCanTakeDamage(false);
+                                    } else {
+                                        enemies[r][c].setAlive(false);
+                                    }
+                                }
+                            }
+
+                        }
+                    }
+                }
+            }
+
+            //Render the hitbox Key
+            if (!player.isHasKey()) {
+                if (player.isHitboxVisible()) {
+                    shapeRenderer.setProjectionMatrix(camera.combined);
+                    shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+                    shapeRenderer.setColor(Color.CYAN);
+                    for (int r = 0; r < mazeMap.length; r++) {
+                        for (int c = 0; c < mazeMap[0].length; c++) {
+                            if (MazeLoader.getMazeMapType()[r][c] == 6) {
+                                float rectX = c * 60 + 10;
+                                float rectY = r * 60 + 10;
+                                float rectWidth = 40;
+                                float rectHeight = 40;
+                                shapeRenderer.rect(rectX, rectY, rectWidth, rectHeight);
+                                if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
+                                    player.setHasKey(true);
+                                    game.getMusics().getKeyCollected().play();
+                                }
+                            }
+                        }
+                    }
+                    shapeRenderer.end();
+                } else {
+                    for (int r = 0; r < mazeMap.length; r++) {
+                        for (int c = 0; c < mazeMap[0].length; c++) {
+                            if (MazeLoader.getMazeMapType()[r][c] == 6) {
+                                float rectX = c * 60 + 10;
+                                float rectY = r * 60 + 10;
+                                float rectWidth = 40;
+                                float rectHeight = 40;
+                                if (isPlayerTouchingHitbox(player.getPlayerX() + player.getPlayerWidth() / 10, player.getPlayerY() + player.getPlayerHeight() / 5, player.getPlayerWidth() - player.getPlayerWidth() / 5, player.getPlayerHeight() / 3, (int) rectX, (int) rectY, (int) rectWidth, (int) rectHeight) && player.isCanTakeDamage()) {
+                                    player.setHasKey(true);
+                                    game.getMusics().getKeyCollected().play();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            //Damage cooldown
+            if (!player.isCanTakeDamage() && player.getDamageTimer() < player.getDamageCooldown()) {
+                player.setDamageTimer(player.getDamageTimer() + 1);
+            } else {
+                player.setCanTakeDamage(true);
+                player.setDamageTimer(0);
+            }
+
+            //Attack cooldown
+            if (player.isAttacks() && player.getAttackTimer() < player.getAttackCooldown()) {
+                player.setAttackTimer(player.getAttackTimer() + 1);
+            } else if (player.isAttacks() && player.getAttackTimer() == player.getAttackCooldown()) {
+                player.setAttacks(true);
+                player.setAttackTimer(0);
+            }
+
+            //AttackDuration
+            if (player.isAttacksDuration() && player.getAttackDurationTimer() < player.getAttackDurationCooldown()) {
+                player.setAttackDurationTimer(player.getAttackDurationTimer() + 1);
+            } else if (player.isAttacksDuration() && player.getAttackDurationTimer() == player.getAttackDurationCooldown()) {
+                player.setAttacksDuration(false);
+                player.setAttackDurationTimer(0);
+            }
+            //Paused
         } else {
-            player.setCanTakeDamage(true);
-            player.setDamageTimer(0);
-        }
 
-        //Attack cooldown
-        if (player.isAttacks() && player.getAttackTimer() < player.getAttackCooldown()) {
-            player.setAttackTimer(player.getAttackTimer() + 1);
-        } else if (player.isAttacks() && player.getAttackTimer() == player.getAttackCooldown()) {
-            player.setAttacks(true);
-            player.setAttackTimer(0);
-        }
+            //Filter
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+            shapeRenderer.setColor(0, 0, 0, 0.5f);
+            shapeRenderer.rect(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+            shapeRenderer.end();
 
-        //Attack
-        if (player.isAttacksDuration() && player.getAttackDurationTimer() < player.getAttackDurationCooldown()) {
-            player.setAttackDurationTimer(player.getAttackDurationTimer() + 1);
-        } else if (player.isAttacksDuration() && player.getAttackDurationTimer() == player.getAttackDurationCooldown()) {
-            player.setAttacksDuration(false);
-            player.setAttackDurationTimer(0);
-        }
+            batch.setProjectionMatrix(stage.getCamera().combined);
+            stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f));
+            stage.draw();
 
+        }
     }
 
     //Draws maze
@@ -446,7 +485,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void resize(int width, int height) {
-        camera.setToOrtho(false);
+        stage.getViewport().update(width, height, true);
     }
 
     @Override
@@ -459,7 +498,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
-
+        Gdx.input.setInputProcessor(stage);
     }
 
     @Override
@@ -468,6 +507,6 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
+        stage.dispose();
     }
-
 }
