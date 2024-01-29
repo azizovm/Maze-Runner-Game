@@ -124,7 +124,7 @@ public class Enemy {
 
         //Random direction and distance
         if (distance <= 0) {
-            distance = random.nextInt(200) + 50;
+            distance = random.nextInt(250) + 50;
             direction = 0;
 
         }
