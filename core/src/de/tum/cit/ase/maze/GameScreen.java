@@ -3,15 +3,11 @@ package de.tum.cit.ase.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.utils.ScreenUtils;
-
-import java.awt.*;
 
 public class GameScreen implements Screen {
 
@@ -83,6 +79,7 @@ public class GameScreen implements Screen {
             game.goToLosingScreen();
         }
 
+        //Enemy movement
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 if (MazeLoader.getMazeMapType()[r][c] == 5) {
@@ -411,9 +408,9 @@ public class GameScreen implements Screen {
         }
 
         //Attack cooldown
-        if (!player.isAttacks() && player.getAttackTimer() < player.getAttackCooldown()) {
+        if (player.isAttacks() && player.getAttackTimer() < player.getAttackCooldown()) {
             player.setAttackTimer(player.getAttackTimer() + 1);
-        } else if (!player.isAttacks() && player.getAttackTimer() == player.getAttackCooldown()) {
+        } else if (player.isAttacks() && player.getAttackTimer() == player.getAttackCooldown()) {
             player.setAttacks(true);
             player.setAttackTimer(0);
         }

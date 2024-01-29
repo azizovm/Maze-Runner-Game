@@ -6,7 +6,6 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
 
-import java.awt.*;
 import java.util.Random;
 
 public class Enemy {
@@ -18,7 +17,7 @@ public class Enemy {
     private final int enemyHeight;
 
     //Enemy Attributes
-    private int enemySpeed;
+    private final int enemySpeed;
     private boolean alive;
 
     private boolean hitAnything;
@@ -31,8 +30,6 @@ public class Enemy {
     int[][] rectWidth;
     int[][] rectHeight;
 
-    private final TextureRegion[][] mazeMap;
-
     //Enemy animation
     private Animation<TextureRegion> enemyAnimation;
     private Animation<TextureRegion> enemyDownAnimation;
@@ -43,7 +40,7 @@ public class Enemy {
     Random random;
 
     //Constructor
-    public Enemy(int enemyX, int enemyY, int enemyWidth, int enemyHeight, int enemySpeed, TextureRegion[][] mazeMap) {
+    public Enemy(int enemyX, int enemyY, int enemyWidth, int enemyHeight, int enemySpeed) {
 
         this.enemyX = enemyX;
         this.enemyY = enemyY;
@@ -56,8 +53,6 @@ public class Enemy {
         hitAnything = false;
         direction = 0;
         distance = 0;
-
-        this.mazeMap = mazeMap;
 
         rectX = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
         rectY = new int[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
@@ -72,8 +67,6 @@ public class Enemy {
                 rectHeight[r][c] = 60;
             }
         }
-
-        System.out.println(enemyX / 60 + " " + enemyY / 60);
 
         random = new Random();
     }
@@ -130,53 +123,51 @@ public class Enemy {
     public void enemyMovement() {
 
         //Random direction and distance
-        if (distance < 0) {
-            distance = random.nextInt(100) + 50;
+        if (distance <= 0) {
+            distance = random.nextInt(200) + 50;
             direction = 0;
+
         }
         if (direction == 0) {
-            direction = random.nextInt(5) + 1;
+            direction = random.nextInt(4) + 1;
+
         }
 
         //Up
         if (direction == 1) {
-            if (isValidMove(0, enemySpeed)) {
+            if (isValidMove(enemySpeed, 0)) {
                 enemyY += enemySpeed;
                 distance -= enemySpeed;
-                setEnemyAnimation(enemyUpAnimation);
+                enemyAnimation = enemyUpAnimation;
             } else {
-                distance = -1;
-                direction = 0;
+                distance = 0;
             }
             //Right
         } else if (direction == 2) {
-            if (isValidMove(enemySpeed, 0)) {
+            if (isValidMove(0, enemySpeed)) {
                 enemyX += enemySpeed;
                 distance -= enemySpeed;
-                setEnemyAnimation(enemyRightAnimation);
+                enemyAnimation = enemyRightAnimation;
             } else {
-                distance = -1;
-                direction = 0;
+                distance = 0;
             }
             //Down
         } else if (direction == 3) {
             if (isValidMove(0, -enemySpeed)) {
                 enemyY -= enemySpeed;
                 distance -= enemySpeed;
-                setEnemyAnimation(enemyDownAnimation);
+                enemyAnimation = enemyDownAnimation;
             } else {
-                distance = -1;
-                direction = 0;
+                distance = 0;
             }
             //Left
         } else if (direction == 4) {
             if (isValidMove(-enemySpeed, 0)) {
                 enemyX -= enemySpeed;
                 distance -= enemySpeed;
-                setEnemyAnimation(enemyLeftAnimation);
+                enemyAnimation = enemyLeftAnimation;
             } else {
-                distance = -1;
-                direction = 0;
+                distance = 0;
             }
         }
 
@@ -194,7 +185,7 @@ public class Enemy {
             for (int c = 0; c < MazeLoader.getMazeMap()[0].length; c++) {
 
                 //Hit anything
-                if (MazeLoader.getMazeMapType()[r][c] == 1 || MazeLoader.getMazeMapType()[r][c] == 2 || MazeLoader.getMazeMapType()[r][c] == 3 || MazeLoader.getMazeMapType()[r][c] == 4 || MazeLoader.getMazeMapType()[r][c] == 5) {
+                if (MazeLoader.getMazeMapType()[r][c] == 1 || MazeLoader.getMazeMapType()[r][c] == 2 || MazeLoader.getMazeMapType()[r][c] == 3 || MazeLoader.getMazeMapType()[r][c] == 4) {
                     if (GameScreen.isPlayerTouchingHitbox(getEnemyX() + getEnemyWidth() / 10 + x, getEnemyY() + getEnemyHeight() / 5 + y, getEnemyWidth() - getEnemyWidth() / 5, getEnemyHeight() / 3, rectX[r][c], rectY[r][c], rectWidth[r][c], rectHeight[r][c])) {
                         hitAnything = true;
                         break;
@@ -204,7 +195,6 @@ public class Enemy {
         }
         return !hitAnything;
     }
-
 
     public int getEnemyX() {
         return enemyX;
@@ -222,103 +212,15 @@ public class Enemy {
         return enemyHeight;
     }
 
-    public int getEnemySpeed() {
-        return enemySpeed;
-    }
-
     public boolean isAlive() {
         return alive;
-    }
-
-    public int[][] getRectX() {
-        return rectX;
-    }
-
-    public int[][] getRectY() {
-        return rectY;
-    }
-
-    public int[][] getRectWidth() {
-        return rectWidth;
-    }
-
-    public int[][] getRectHeight() {
-        return rectHeight;
-    }
-
-    public TextureRegion[][] getMazeMap() {
-        return mazeMap;
     }
 
     public Animation<TextureRegion> getEnemyAnimation() {
         return enemyAnimation;
     }
 
-    public Animation<TextureRegion> getEnemyDownAnimation() {
-        return enemyDownAnimation;
-    }
-
-    public Animation<TextureRegion> getEnemyLeftAnimation() {
-        return enemyLeftAnimation;
-    }
-
-    public Animation<TextureRegion> getEnemyRightAnimation() {
-        return enemyRightAnimation;
-    }
-
-    public Animation<TextureRegion> getEnemyUpAnimation() {
-        return enemyUpAnimation;
-    }
-
-    public void setEnemyX(int enemyX) {
-        this.enemyX = enemyX;
-    }
-
-    public void setEnemyY(int enemyY) {
-        this.enemyY = enemyY;
-    }
-
-    public void setEnemySpeed(int enemySpeed) {
-        this.enemySpeed = enemySpeed;
-    }
-
     public void setAlive(boolean alive) {
         this.alive = alive;
-    }
-
-    public void setRectX(int[][] rectX) {
-        this.rectX = rectX;
-    }
-
-    public void setRectY(int[][] rectY) {
-        this.rectY = rectY;
-    }
-
-    public void setRectWidth(int[][] rectWidth) {
-        this.rectWidth = rectWidth;
-    }
-
-    public void setRectHeight(int[][] rectHeight) {
-        this.rectHeight = rectHeight;
-    }
-
-    public void setEnemyAnimation(Animation<TextureRegion> enemyAnimation) {
-        this.enemyAnimation = enemyAnimation;
-    }
-
-    public void setEnemyDownAnimation(Animation<TextureRegion> enemyDownAnimation) {
-        this.enemyDownAnimation = enemyDownAnimation;
-    }
-
-    public void setEnemyLeftAnimation(Animation<TextureRegion> enemyLeftAnimation) {
-        this.enemyLeftAnimation = enemyLeftAnimation;
-    }
-
-    public void setEnemyRightAnimation(Animation<TextureRegion> enemyRightAnimation) {
-        this.enemyRightAnimation = enemyRightAnimation;
-    }
-
-    public void setEnemyUpAnimation(Animation<TextureRegion> enemyUpAnimation) {
-        this.enemyUpAnimation = enemyUpAnimation;
     }
 }

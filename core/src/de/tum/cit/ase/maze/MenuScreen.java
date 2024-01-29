@@ -49,7 +49,7 @@ public class MenuScreen implements Screen {
         batch = new SpriteBatch();
 
         playerHealth = 3;
-        enemySpeed = 2;
+        enemySpeed = 1;
         mapScreen = new MapScreen(game);
 
         Table table = new Table(); // Create a table for layout
@@ -97,12 +97,12 @@ public class MenuScreen implements Screen {
                 if(!hardcoreOn){
                     hardcoreOn = true;
                     playerHealth = 1;
-                    enemySpeed = 4;
+                    enemySpeed = 3;
                     hardcoreButton.setText("Hardcore: ON");
                 }else{
                     hardcoreOn = false;
                     playerHealth = 3;
-                    enemySpeed = 2;
+                    enemySpeed = 1;
                     hardcoreButton.setText("Hardcore: OFF");
                 }
             }

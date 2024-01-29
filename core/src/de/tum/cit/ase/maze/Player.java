@@ -451,15 +451,6 @@ public class Player {
         return damageTimer;
     }
 
-    public MazeRunnerGame getGame() {
-        return game;
-    }
-
-    public Rectangle getPlayerHitbox() {
-        return PlayerHitbox;
-    }
-
-
     public int getAttackTimer() {
         return attackTimer;
     }
@@ -469,157 +460,19 @@ public class Player {
     }
 
     public boolean isAttacks() {
-        return attacks;
+        return !attacks;
     }
-
-
-    public boolean isSprinting() {
-        return sprinting;
-    }
-
-    public boolean isOutOfEntry() {
-        return outOfEntry;
-    }
-
-    public boolean isHitWall() {
-        return hitWall;
-    }
-
-    public boolean isEntryOpenUp() {
-        return entryOpenUp;
-    }
-
-    public boolean isEntryOpenRight() {
-        return entryOpenRight;
-    }
-
-    public boolean isEntryOpenDown() {
-        return entryOpenDown;
-    }
-
-    public boolean isEntryOpenLeft() {
-        return entryOpenLeft;
-    }
-
-    public int[][] getRectX() {
-        return rectX;
-    }
-
-    public int[][] getRectY() {
-        return rectY;
-    }
-
-    public int[][] getRectWidth() {
-        return rectWidth;
-    }
-
-    public int[][] getRectHeight() {
-        return rectHeight;
-    }
-
-    public void setGame(MazeRunnerGame game) {
-        this.game = game;
-    }
-
-    public void setPlayerHitbox(Rectangle playerHitbox) {
-        PlayerHitbox = playerHitbox;
-    }
-
 
     public void setAttackTimer(int attackTimer) {
         this.attackTimer = attackTimer;
-    }
-
-    public void setAttackCooldown(int attackCooldown) {
-        this.attackCooldown = attackCooldown;
     }
 
     public void setAttacks(boolean attacks) {
         this.attacks = attacks;
     }
 
-    public void setSprinting(boolean sprinting) {
-        this.sprinting = sprinting;
-    }
-
-    public void setHitboxVisible(boolean hitboxVisible) {
-        this.hitboxVisible = hitboxVisible;
-    }
-
-    public void setOutOfEntry(boolean outOfEntry) {
-        this.outOfEntry = outOfEntry;
-    }
-
-    public void setHitWall(boolean hitWall) {
-        this.hitWall = hitWall;
-    }
-
-    public void setEntryOpenUp(boolean entryOpenUp) {
-        this.entryOpenUp = entryOpenUp;
-    }
-
-    public void setEntryOpenRight(boolean entryOpenRight) {
-        this.entryOpenRight = entryOpenRight;
-    }
-
-    public void setEntryOpenDown(boolean entryOpenDown) {
-        this.entryOpenDown = entryOpenDown;
-    }
-
-    public void setEntryOpenLeft(boolean entryOpenLeft) {
-        this.entryOpenLeft = entryOpenLeft;
-    }
-
-    public void setRectX(int[][] rectX) {
-        this.rectX = rectX;
-    }
-
-    public void setRectY(int[][] rectY) {
-        this.rectY = rectY;
-    }
-
-    public void setRectWidth(int[][] rectWidth) {
-        this.rectWidth = rectWidth;
-    }
-
-    public void setRectHeight(int[][] rectHeight) {
-        this.rectHeight = rectHeight;
-    }
-
-    public void setCharacterStandingAnimation(Animation<TextureRegion> characterStandingAnimation) {
-        this.characterStandingAnimation = characterStandingAnimation;
-    }
-
-    public void setCharacterUpAnimation(Animation<TextureRegion> characterUpAnimation) {
-        this.characterUpAnimation = characterUpAnimation;
-    }
-
-    public void setCharacterRightAnimation(Animation<TextureRegion> characterRightAnimation) {
-        this.characterRightAnimation = characterRightAnimation;
-    }
-
-    public void setCharacterDownAnimation(Animation<TextureRegion> characterDownAnimation) {
-        this.characterDownAnimation = characterDownAnimation;
-    }
-
-    public void setCharacterLeftAnimation(Animation<TextureRegion> characterLeftAnimation) {
-        this.characterLeftAnimation = characterLeftAnimation;
-    }
-
-    public void setCharacterHealthAnimation(Animation<TextureRegion> characterHealthAnimation) {
-        this.characterHealthAnimation = characterHealthAnimation;
-    }
-
-    public void setCharacterKeyStatusAnimation(Animation<TextureRegion> characterKeyStatusAnimation) {
-        this.characterKeyStatusAnimation = characterKeyStatusAnimation;
-    }
-
     public void setAttackDurationTimer(int attackDurationTimer) {
         this.attackDurationTimer = attackDurationTimer;
-    }
-
-    public void setAttackDurationCooldown(int attackDurationCooldown) {
-        this.attackDurationCooldown = attackDurationCooldown;
     }
 
     public void setAttacksDuration(boolean attacksDuration) {
@@ -636,10 +489,6 @@ public class Player {
 
     public int getAttackDurationCooldown() {
         return attackDurationCooldown;
-    }
-
-    public void setCharacterAttackAnimation(Animation<TextureRegion> characterAttackAnimation) {
-        this.characterAttackAnimation = characterAttackAnimation;
     }
 
     public Animation<TextureRegion> getCharacterAttackAnimation() {

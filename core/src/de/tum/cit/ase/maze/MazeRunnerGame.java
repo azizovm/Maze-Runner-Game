@@ -117,7 +117,7 @@ public class MazeRunnerGame extends Game {
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
                 if (MazeLoader.getMazeMapType()[r][c] == 5) {
-                    enemies[r][c] = new Enemy(c*60, r * 60, 60, 60, MenuScreen.enemySpeed, mazeMap);
+                    enemies[r][c] = new Enemy(c*60, r * 60, 60, 60, MenuScreen.enemySpeed);
                 }
             }
         }
