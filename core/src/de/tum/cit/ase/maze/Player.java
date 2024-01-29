@@ -34,11 +34,11 @@ public class Player {
     //Attack cooldown
     private boolean attacks;
     private int attackTimer;
-    private int attackCooldown;
+    private final int attackCooldown;
 
     private boolean attacksDuration;
     private int attackDurationTimer;
-    private int attackDurationCooldown;
+    private final int attackDurationCooldown;
 
     private boolean sprinting;
     private boolean hitboxVisible;
