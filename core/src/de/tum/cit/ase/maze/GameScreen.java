@@ -19,6 +19,9 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
+/**
+ * Class for everything while in the game screen
+ */
 public class GameScreen implements Screen {
 
     //Other classes
@@ -48,7 +51,14 @@ public class GameScreen implements Screen {
     TextButton goToGameButton;
     TextButton continueGameButton;
 
-    //Constructor
+    /**
+     * Constructor to initialize all attributes
+     * @param game
+     * @param mazeMap
+     * @param mazeMap2
+     * @param player
+     * @param enemies
+     */
     public GameScreen(MazeRunnerGame game, TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2, Player player, Enemy[][] enemies) {
 
         this.game = game;
@@ -99,7 +109,10 @@ public class GameScreen implements Screen {
         table.add(continueGameButton).width(300).padBottom(20).row();
     }
 
-    //Screen interface methods with necessary functionality
+    /**
+     * Updates all positions and status and draws all objects
+     * @param delta The time in seconds since the last render.
+     */
     @Override
     public void render(float delta) {
 
@@ -472,7 +485,9 @@ public class GameScreen implements Screen {
         }
     }
 
-    //Draws maze
+    /**
+     * Draws all maze elements
+     */
     private void drawMazeElements() {
         for (int r = 0; r < mazeMap.length; r++) {
             for (int c = 0; c < mazeMap[0].length; c++) {
@@ -486,7 +501,18 @@ public class GameScreen implements Screen {
         }
     }
 
-    //Checks collision
+    /**
+     * Checks if two hitboxes are touching
+     * @param pX
+     * @param pY
+     * @param pW
+     * @param pH
+     * @param wX
+     * @param wY
+     * @param wW
+     * @param wH
+     * @return
+     */
     public static boolean isPlayerTouchingHitbox(int pX, int pY, int pW, int pH, int wX, int wY, int wW, int wH) {
         return pX < wX + wW && pY < wY + wH && pX + pW > wX && pY + pH > wY;
     }

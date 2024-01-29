@@ -17,6 +17,9 @@ import javax.swing.JFileChooser;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.io.File;
 
+/**
+ * Class for loading the maze out of files
+ */
 public class MazeLoader {
     // Constants to represent different maze elements
 
@@ -28,7 +31,10 @@ public class MazeLoader {
 
     private static ShapeRenderer shapeRenderer;
 
-    // Load the maps
+    /**
+     * Stores the map file into a String
+     * @param mapNumber
+     */
     public static void loadMazeData(int mapNumber) {
         // Load maze data based on the map number
         switch (mapNumber) {
@@ -54,6 +60,10 @@ public class MazeLoader {
         }
     }
 
+    /**
+     * Assigns every field its type and texture
+     * @param filePath
+     */
     public static void loadMap(String filePath) {
 
         FileHandle file = Gdx.files.internal(filePath);

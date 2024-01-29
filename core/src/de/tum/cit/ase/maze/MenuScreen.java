@@ -16,7 +16,9 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
-
+/**
+ * For everything in the menu screen
+ */
 public class MenuScreen implements Screen {
     private final Stage stage;
     private final Texture bgImage;
@@ -96,6 +98,10 @@ public class MenuScreen implements Screen {
         });
     }
 
+    /**
+     * Updates all drawings
+     * @param delta The time in seconds since the last render.
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT); // Clear the screen

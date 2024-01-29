@@ -92,6 +92,9 @@ public class MazeRunnerGame extends Game {
         goToMenu();
     }
 
+    /**
+     * Called when going to the menu
+     */
     public void goToMenu() {
         this.setScreen(new MenuScreen(this));
         if (gameScreen != null) {
@@ -100,6 +103,9 @@ public class MazeRunnerGame extends Game {
         }
     }
 
+    /**
+     * Called when going to the map chooser
+     */
     public void goToMap() {
         this.mapScreen = new MapScreen(this); // Initialisieren Sie mapScreen
         this.setScreen(mapScreen);
@@ -109,6 +115,11 @@ public class MazeRunnerGame extends Game {
         }
     }
 
+    /**
+     * Called when going into a game, also creates all enemies
+     * @param mazeMap
+     * @param mazeMap2
+     */
     public void goToGame(TextureRegion[][] mazeMap, TextureRegion[][] mazeMap2) {
         Enemy[][] enemies = new Enemy[MazeLoader.getMazeMap().length][MazeLoader.getMazeMap().length];
         for (int r = 0; r < mazeMap.length; r++) {
@@ -141,7 +152,9 @@ public class MazeRunnerGame extends Game {
         }
     }
 
-
+    /**
+     * Called when losing the game
+     */
     public void goToLosingScreen() {
         this.setScreen(new LosingScreen(this));
         if (gameScreen != null) {
@@ -150,6 +163,9 @@ public class MazeRunnerGame extends Game {
         }
     }
 
+    /**
+     * Called when winning the game
+     */
     public void goToWinningScreen() {
 
         this.setScreen(new WinningScreen(this));
