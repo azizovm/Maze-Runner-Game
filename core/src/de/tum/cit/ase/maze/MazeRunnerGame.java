@@ -2,6 +2,7 @@ package de.tum.cit.ase.maze;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -147,8 +148,14 @@ public class MazeRunnerGame extends Game {
             gameScreen = null;
         }
     }
-
-
+    /*public void returnToGame(){
+        if (gameScreen != null){
+            new
+            gameScreen = null;
+        }
+        this.setScreen(GameScreen.pausedScreen);
+    }
+*/
     /**
      * Cleans up resources when the game is disposed.
      */

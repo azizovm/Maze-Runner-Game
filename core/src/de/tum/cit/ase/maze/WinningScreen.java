@@ -25,7 +25,7 @@ public class WinningScreen implements Screen {
     private MapScreen mapScreen;
 
     /**
-     * Constructor for MenuScreen. Sets up the camera, viewport, stage, and UI elements.
+     * Constructor for WinningScreen. Sets up the camera, viewport, stage, and UI elements.
      *
      * @param game The main game class, used to access global resources and methods.
      */
@@ -38,8 +38,6 @@ public class WinningScreen implements Screen {
         stage = new Stage(viewport, game.getSpriteBatch()); // Create a stage for UI elements
         batch = new SpriteBatch();
 
-        mapScreen = new MapScreen(game);
-
         Table table = new Table(); // Create a table for layout
         table.setFillParent(true); // Make the table fill the stage
         stage.addActor(table); // Add the table to the stage
@@ -47,7 +45,7 @@ public class WinningScreen implements Screen {
         // Add a label as a title
         table.add(new Label("You Won! :)", game.getSkin(), "title")).padBottom(80).row();
 
-        // Create and add a button to go to the game screen
+        // Create and add a button to turn to the menu screen
         TextButton goToMenuButton = new TextButton("Return Menu", game.getSkin());
         table.add(goToMenuButton).width(300).padBottom(20).row();
 
@@ -57,8 +55,8 @@ public class WinningScreen implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.goToMenu();
-                game.getMusics().getWinningMusic().stop();
-                game.getMusics().getBackgroundMusic().play();
+                game.getMusics().getWinningMusic().stop(); // Stop the
+                game.getMusics().getBackgroundMusic().play(); //
             }
         });
         exitGameButton.addListener(new ChangeListener() {
