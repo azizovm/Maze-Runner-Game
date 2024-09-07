@@ -294,6 +294,8 @@ public class Player {
                 attacks = false;
                 attacksDuration = true;
                 setCharacterAnimation(getCharacterAttackAnimation());
+                this.game.getMusics().getKeyCollected().play();
+                game.getMusics().getKeyCollected().stop();
             }
         }
     }
