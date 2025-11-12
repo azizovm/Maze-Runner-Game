@@ -1,0 +1,16 @@
+
+K
+java:S1066”"/Merge this if statement with the enclosing one.(¥†τεωÿÿÿÿ
+F
+java:S1066¥"/Merge this if statement with the enclosing one.(«Α΄
+K
+java:S1066Α"/Merge this if statement with the enclosing one.(Ω¬®ÿÿÿÿÿ
+K
+java:S1066Ω"/Merge this if statement with the enclosing one.(Ω¬®ÿÿÿÿÿ
+o	java:S135½"YReduce the total number of break and continue statements in this loop to use at most one.(έΓ΅ 
+q	java:S116"WRename this field "PlayerHitbox" to match the regular expression '^[a-z][a-zA-Z0-9]*$'.(α½‚ώÿÿÿÿ
+V	java:S107Y"BConstructor has 10 parameters, which is greater than 7 authorized.(ϊ )
+n
+java:S3776ί"RRefactor this method to reduce its Cognitive Complexity from 83 to the 15 allowed.(ς¬νΪÿÿÿÿÿ
+i
+java:S3776µ"RRefactor this method to reduce its Cognitive Complexity from 55 to the 15 allowed.(―Έµη
